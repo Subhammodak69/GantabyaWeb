@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-export default function useScrollReveal() {
+export default function useScrollReveal(refreshKey) {
   const containerRef = useRef(null);
   useEffect(() => {
     const nodes = containerRef.current?.querySelectorAll("[data-reveal]") ?? [];
@@ -14,6 +14,6 @@ export default function useScrollReveal() {
     }), { threshold: 0.12 });
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, []);
+  }, [refreshKey]);
   return containerRef;
 }

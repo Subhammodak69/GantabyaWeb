@@ -1,7 +1,7 @@
 import { io } from "socket.io-client";
 import { BASE_API, getAccessToken, visitorId, visitorSessionId } from "../api";
 
-const REALTIME_BASE = BASE_API || "https://api.gantabyaa.in";
+const REALTIME_BASE = BASE_API || undefined;
 
 export function createVisitorSocket({ customerId = "", page = "" } = {}) {
   const query = new URLSearchParams(window.location.search);
@@ -42,7 +42,7 @@ export function createVisitorSocket({ customerId = "", page = "" } = {}) {
 export function createNotificationSocket(token, onMessage) {
   if (!token || typeof WebSocket === "undefined") return null;
 
-  const base = REALTIME_BASE.replace(/^http/, "ws");
+  const base = (REALTIME_BASE || window.location.origin).replace(/^http/, "ws");
   const socket = new WebSocket(`${base}/api/v1/notifications/ws?token=${encodeURIComponent(token)}`);
 
   socket.onmessage = (event) => {

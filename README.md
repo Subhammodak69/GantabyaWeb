@@ -68,3 +68,18 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 ### `npm run build` fails to minify
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+
+## Configurable home page
+
+The home page fetches the published configuration from
+`/api/v1/public/home-page` and renders registered section types. It uses the
+bundled seed configuration if the request fails; unknown or malformed sections
+are skipped with a console warning. Published content is cached for up to one
+minute. Draft previews use the query string `?preview=<signed-token>` and are
+requested without browser caching.
+
+Set `REACT_APP_API_BASE` to the API origin when the client and API are hosted
+separately. Copy `.env.example` to `.env.local` for local development and
+replace its placeholder values. The client seed JSON must stay identical to
+the canonical backend seed at `app/data/home_page_seed.json` in the CT
+repository; the backend seed parity test verifies this.

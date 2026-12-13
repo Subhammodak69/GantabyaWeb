@@ -41,6 +41,7 @@ export default function Seo({
   description = "Gantabyaa designs personalized holiday packages, domestic and international tours, and travel experiences across India and beyond.",
   path = "/",
   image = DEFAULT_IMAGE,
+  favicon = "",
   type = "website",
   robots = "index,follow",
   schema,
@@ -106,7 +107,14 @@ export default function Seo({
       rel: "canonical",
       href: canonicalUrl,
     });
-  }, [canonicalUrl, description, image, robots, title, type]);
+
+    if (favicon) {
+      ensureLinkTag("icon", {
+        rel: "icon",
+        href: favicon,
+      });
+    }
+  }, [canonicalUrl, description, favicon, image, robots, title, type]);
 
   useEffect(() => {
     if (!schema) return undefined;
