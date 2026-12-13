@@ -45,8 +45,37 @@ describe("useHomePageConfig", () => {
     expect(await screen.findByText("Published homepage title")).toBeTruthy();
     expect(global.fetch).toHaveBeenCalledWith(
       expect.stringMatching(/\/api\/v1\/public\/home-page$/),
-      expect.objectContaining({ cache: "default" }),
+      expect.objectContaining({ cache: "no-cache" }),
     );
+  });
+
+  it("fetches published configuration again when the page is mounted again", async () => {
+    const firstConfig = {
+      ...seedConfig,
+      seo: { ...seedConfig.seo, title: "First published title" },
+    };
+    const secondConfig = {
+      ...seedConfig,
+      seo: { ...seedConfig.seo, title: "Updated published title" },
+    };
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ success: true, data: firstConfig }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ success: true, data: secondConfig }),
+      });
+
+    const firstPage = render(<ConfigProbe />);
+    expect(await screen.findByText("First published title")).toBeTruthy();
+    firstPage.unmount();
+
+    render(<ConfigProbe />);
+
+    expect(await screen.findByText("Updated published title")).toBeTruthy();
+    expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 
   it("requests a draft preview without browser caching", async () => {

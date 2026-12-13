@@ -2,9 +2,6 @@ import { useEffect, useState } from "react";
 import { BASE_API } from "../api";
 import seedConfig from "./seedConfig";
 
-const CACHE_TTL_MS = 60 * 1000;
-let publishedConfigCache = null;
-let publishedConfigExpiresAt = 0;
 let publishedConfigRequest = null;
 
 function isPageConfig(value) {
@@ -24,7 +21,7 @@ async function fetchPageConfig(previewToken) {
     : endpoint;
   const response = await fetch(url, {
     headers: { Accept: "application/json" },
-    cache: previewToken ? "no-store" : "default",
+    cache: previewToken ? "no-store" : "no-cache",
   });
   if (!response.ok) {
     throw new Error(`Home page config request failed (${response.status})`);
@@ -37,19 +34,10 @@ async function fetchPageConfig(previewToken) {
 }
 
 function getPublishedConfig() {
-  if (publishedConfigCache && Date.now() < publishedConfigExpiresAt) {
-    return Promise.resolve(publishedConfigCache);
-  }
   if (!publishedConfigRequest) {
-    publishedConfigRequest = fetchPageConfig("")
-      .then((config) => {
-        publishedConfigCache = config;
-        publishedConfigExpiresAt = Date.now() + CACHE_TTL_MS;
-        return config;
-      })
-      .finally(() => {
-        publishedConfigRequest = null;
-      });
+    publishedConfigRequest = fetchPageConfig("").finally(() => {
+      publishedConfigRequest = null;
+    });
   }
   return publishedConfigRequest;
 }
@@ -86,7 +74,5 @@ export default function useHomePageConfig(previewToken) {
 }
 
 export function clearHomePageConfigCache() {
-  publishedConfigCache = null;
-  publishedConfigExpiresAt = 0;
   publishedConfigRequest = null;
 }
