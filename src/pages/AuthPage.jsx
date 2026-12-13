@@ -26,6 +26,7 @@ export default function AuthPage() {
   const [googleReady, setGoogleReady] = useState(false);
   const [googleError, setGoogleError] = useState("");
 
+  //This is Auth Page
   const captureReferral = useCallback(async () => {
     if (referralToken) {
       const res = await captureReferralFromUrl(referralToken);
@@ -224,7 +225,7 @@ export default function AuthPage() {
       {/* Left Brand Content */}
       <section className="relative z-10 hidden min-w-0 max-w-xl pl-8 justify-self-start animate-fade-up lg:block">
         <Link to="/" className="inline-flex items-center gap-2.5 mb-8">
-          <img src="/gantabyaa-transparent.png" alt="Gantabyaa" className="h-10 w-10 object-contain" />
+          <img src="/gantabyaa-transparent-192.png" alt="Gantabyaa" className="h-10 w-10 object-contain" />
           <span className="text-base font-bold text-white">Gantabyaa</span>
         </Link>
         <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-accent-300">Member Portal</p>
