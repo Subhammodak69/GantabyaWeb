@@ -26,6 +26,7 @@ export default function AuthPage() {
   const [googleReady, setGoogleReady] = useState(false);
   const [googleError, setGoogleError] = useState("");
 
+  //This is Auth Page
   const captureReferral = useCallback(async () => {
     if (referralToken) {
       const res = await captureReferralFromUrl(referralToken);
