@@ -44,6 +44,8 @@ jobs:
             echo "==> Installing dependencies"
             npm ci
 
+            export REACT_APP_API_BASE="${REACT_APP_API_BASE:-https://api.gantabyaa.in}"
+
             echo "==> Building application"
             npm run build
 
