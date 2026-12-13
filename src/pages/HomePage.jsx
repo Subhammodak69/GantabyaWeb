@@ -90,23 +90,10 @@ export function getVisibleHomePageSections(config, now = Date.now()) {
     .sort((left, right) => left.order - right.order);
 }
 
-function FirstLoadSkeleton() {
-  return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6" aria-label="Loading home page" role="status">
-      <div className="h-[420px] animate-pulse rounded-2xl bg-slate-200" />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {[1, 2, 3, 4].map((item) => (
-          <div key={item} className="h-56 animate-pulse rounded-2xl bg-slate-200" />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function HomePage() {
   const [searchParams] = useSearchParams();
   const previewToken = searchParams.get("preview") || "";
-  const { config, loading, isPreview } = useHomePageConfig(previewToken);
+  const { config, isPreview } = useHomePageConfig(previewToken);
   const pageConfig = config || seedConfig;
   const revealRef = useScrollReveal(pageConfig);
   const theme = pageConfig.theme || seedConfig.theme;
@@ -135,23 +122,19 @@ export default function HomePage() {
           Draft preview — not visible to the public
         </div>
       )}
-      {loading && !config ? (
-        <FirstLoadSkeleton />
-      ) : (
-        sections.map((section) => {
-          const Component = HOME_PAGE_SECTION_REGISTRY[section.type];
-          const deviceClass = section.devices?.desktop === false
-            ? (section.devices?.mobile === false ? "hidden" : "md:hidden")
-            : section.devices?.mobile === false
-              ? "hidden md:block"
-              : "";
-          return (
-            <div key={section.id} className={deviceClass}>
-              {createElement(Component, { props: section.props })}
-            </div>
-          );
-        })
-      )}
+      {sections.map((section) => {
+        const Component = HOME_PAGE_SECTION_REGISTRY[section.type];
+        const deviceClass = section.devices?.desktop === false
+          ? (section.devices?.mobile === false ? "hidden" : "md:hidden")
+          : section.devices?.mobile === false
+            ? "hidden md:block"
+            : "";
+        return (
+          <div key={section.id} className={deviceClass}>
+            {createElement(Component, { props: section.props })}
+          </div>
+        );
+      })}
     </div>
   );
 }

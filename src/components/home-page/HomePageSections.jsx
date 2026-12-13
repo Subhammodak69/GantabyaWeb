@@ -28,6 +28,28 @@ function internalLink(value, fallback = "/tours") {
   return INTERNAL_LINKS.has(value) ? value : fallback;
 }
 
+function getResponsiveHeroImage(image) {
+  try {
+    const parsed = new URL(image);
+    if (parsed.hostname !== "images.unsplash.com") return { src: image };
+
+    const widths = [480, 640, 768, 1024, 1280, 1600];
+    const srcSet = widths.map((width) => {
+      const candidate = new URL(parsed);
+      candidate.searchParams.set("w", String(width));
+      candidate.searchParams.set("q", "75");
+      return `${candidate.toString()} ${width}w`;
+    }).join(", ");
+    const src = new URL(parsed);
+    src.searchParams.set("w", "1600");
+    src.searchParams.set("q", "75");
+
+    return { src: src.toString(), srcSet, sizes: "100vw" };
+  } catch {
+    return { src: image };
+  }
+}
+
 function safeRichLink(value) {
   if (!value || value.startsWith("//") || value.startsWith("\\\\")) return "";
   try {
@@ -157,6 +179,7 @@ export function HeroSection({ props }) {
     navigate(`/tours?${params.toString()}`);
   };
   const image = featuredPackages[0]?.image || props.image;
+  const heroImage = getResponsiveHeroImage(image);
   const titleStart = props.highlight ? props.heading.indexOf(props.highlight) : -1;
   const Icon = HERO_ICON;
   const darkOverlay = props.overlay === "dark";
@@ -166,10 +189,13 @@ export function HeroSection({ props }) {
       {image && (
         <img
           className="absolute inset-0 h-full w-full object-cover object-center opacity-40 brightness-75 transition-all duration-1000"
-          src={image}
+          src={heroImage.src}
+          srcSet={heroImage.srcSet}
+          sizes={heroImage.sizes}
           alt={featuredPackages[0]?.title || "Himalayan mountain landscape"}
           loading="eager"
           fetchPriority="high"
+          decoding="async"
         />
       )}
       <div className={`absolute inset-0 ${darkOverlay ? "bg-gradient-to-r from-navy-dark/95 via-navy/80 to-primary-950/70" : "bg-gradient-to-r from-white/90 via-white/70 to-white/30"}`} />

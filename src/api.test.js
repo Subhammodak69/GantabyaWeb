@@ -2,6 +2,7 @@ import {
   decodeReferralToken,
   encodeReferralCode,
   isValidUUID,
+  refreshAccessToken,
 } from './api';
 
 describe('web API helpers', () => {
@@ -13,5 +14,22 @@ describe('web API helpers', () => {
   test('round-trips referral codes through URL-safe encoding', () => {
     const code = 'GANTABYA-2026';
     expect(decodeReferralToken(encodeReferralCode(code))).toBe(code);
+  });
+
+  test('skips an anonymous session refresh in development', async () => {
+    const originalNodeEnv = process.env.NODE_ENV;
+    const originalFetch = global.fetch;
+    process.env.NODE_ENV = 'development';
+    global.fetch = jest.fn();
+    window.localStorage.clear();
+
+    try {
+      await expect(refreshAccessToken()).rejects.toThrow('AUTH_SESSION_MISSING');
+      expect(global.fetch).not.toHaveBeenCalled();
+    } finally {
+      process.env.NODE_ENV = originalNodeEnv;
+      global.fetch = originalFetch;
+      window.localStorage.clear();
+    }
   });
 });

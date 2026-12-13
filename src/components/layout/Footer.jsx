@@ -31,7 +31,7 @@ export default function Footer() {
           {/* Column 1: Brand */}
           <div>
             <div className="mb-4 flex items-center gap-2.5">
-              <img src="/gantabyaa-transparent.png" alt="Gantabyaa" className="h-10 w-10 object-contain" />
+              <img src="/gantabyaa-transparent-192.png" alt="Gantabyaa" className="h-10 w-10 object-contain" />
               <div>
                 <h3 className="text-base font-bold leading-none">Gantabyaa</h3>
                 <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-primary-300">Since 1994</p>

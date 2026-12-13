@@ -1,39 +1,43 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { useEffect, useLayoutEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
 import { TravelProvider } from "./contexts/TravelContext";
 import Seo from "./components/Seo";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import HomePage from "./pages/HomePage";
-import PackageDetailsPage from "./pages/PackageDetailsPage";
-import FixedTourEnquiryPage from "./pages/FixedTourEnquiryPage";
-import ProfilePage from "./pages/ProfilePage";
-import AuthPage from "./pages/AuthPage";
-import CustomTourEnquiryPage from "./pages/CustomTourEnquiryPage";
-import EnquiriesPage from "./pages/EnquiriesPage";
-import EnquiryDetailsPage from "./pages/EnquiryDetailsPage";
-import EnquiryQuotationsPage from "./pages/EnquiryQuotationsPage";
-import QuotationDetailsPage from "./pages/QuotationDetailsPage";
-import TripsPage from "./pages/TripsPage";
-import CustomerTripDetailsPage from "./pages/CustomerTripDetailsPage";
-import DocumentsPage from "./pages/DocumentsPage";
-import WishlistPage from "./pages/WishlistPage";
-import ReferralsPage from "./pages/ReferralsPage";
-import InvoicesPage from "./pages/InvoicesPage";
-import WalletPage from "./pages/WalletPage";
-import PointsPage from "./pages/PointsPage";
-import LeaderboardPage from "./pages/LeaderboardPage";
-import ToursExplorePage from "./pages/ToursExplorePage";
-import DestinationsPage from "./pages/DestinationsPage";
-import DestinationDetailsPage from "./pages/DestinationDetailsPage";
-import InviteLandingPage from "./pages/InviteLandingPage";
 import { captureReferralFromUrl } from "./api";
 import useVisitorTracking from "./hooks/useVisitorTracking";
-import PrivacyPolicyPage from "./pages/PrivacyPolicy";
-import TermsOfServicePage from "./pages/TermsOfService";
-import ContactUsPage from "./pages/ContactUsPage";
-
 import { useTravel } from "./contexts/TravelContext";
+
+const PackageDetailsPage = lazy(() => import("./pages/PackageDetailsPage"));
+const FixedTourEnquiryPage = lazy(() => import("./pages/FixedTourEnquiryPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const AuthPage = lazy(() => import("./pages/AuthPage"));
+const CustomTourEnquiryPage = lazy(() => import("./pages/CustomTourEnquiryPage"));
+const EnquiriesPage = lazy(() => import("./pages/EnquiriesPage"));
+const EnquiryDetailsPage = lazy(() => import("./pages/EnquiryDetailsPage"));
+const EnquiryQuotationsPage = lazy(() => import("./pages/EnquiryQuotationsPage"));
+const QuotationDetailsPage = lazy(() => import("./pages/QuotationDetailsPage"));
+const TripsPage = lazy(() => import("./pages/TripsPage"));
+const CustomerTripDetailsPage = lazy(() => import("./pages/CustomerTripDetailsPage"));
+const DocumentsPage = lazy(() => import("./pages/DocumentsPage"));
+const WishlistPage = lazy(() => import("./pages/WishlistPage"));
+const ReferralsPage = lazy(() => import("./pages/ReferralsPage"));
+const InvoicesPage = lazy(() => import("./pages/InvoicesPage"));
+const WalletPage = lazy(() => import("./pages/WalletPage"));
+const PointsPage = lazy(() => import("./pages/PointsPage"));
+const LeaderboardPage = lazy(() => import("./pages/LeaderboardPage"));
+const ToursExplorePage = lazy(() => import("./pages/ToursExplorePage"));
+const DestinationsPage = lazy(() => import("./pages/DestinationsPage"));
+const DestinationDetailsPage = lazy(() => import("./pages/DestinationDetailsPage"));
+const InviteLandingPage = lazy(() => import("./pages/InviteLandingPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfServicePage = lazy(() => import("./pages/TermsOfService"));
+const ContactUsPage = lazy(() => import("./pages/ContactUsPage"));
+
+function RouteLoadingFallback() {
+  return <div className="min-h-[50vh] bg-slate-50" aria-label="Loading page" role="status" />;
+}
 
 
 function Layout({ children }) {
@@ -163,7 +167,8 @@ function AppRoutes() {
       <ScrollToTop />
       <VisitorTracking />
       <ReferralCapture />
-      <Routes>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
         <Route path="/" element={<Layout><HomePage /></Layout>} />
         <Route path="/tours" element={<Layout><ToursExplorePage /></Layout>} />
         <Route path="/destinations" element={<Layout><DestinationsPage /></Layout>} />
@@ -226,7 +231,8 @@ function AppRoutes() {
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </>
   );
 }
