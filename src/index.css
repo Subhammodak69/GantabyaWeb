@@ -190,6 +190,44 @@
     }
 }
 
+[data-home-page] .btn-primary,
+[data-home-page] .btn-accent,
+[data-home-page] .btn-outline,
+[data-home-page] .btn-whatsapp {
+  border-radius: var(--homepage-button-radius, 0.75rem);
+}
+
+[data-home-page][data-mode="dark"] {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+[data-home-page][data-mode="dark"] .bg-white,
+[data-home-page][data-mode="dark"] .bg-slate-50,
+[data-home-page][data-mode="dark"] .card {
+  background-color: #1e293b;
+}
+
+[data-home-page][data-mode="dark"] .bg-slate-100 {
+  background-color: #334155;
+}
+
+[data-home-page][data-mode="dark"] .text-slate-800,
+[data-home-page][data-mode="dark"] .text-slate-700,
+[data-home-page][data-mode="dark"] .text-slate-600 {
+  color: #e2e8f0;
+}
+
+[data-home-page][data-mode="dark"] .text-slate-500,
+[data-home-page][data-mode="dark"] .text-slate-400 {
+  color: #cbd5e1;
+}
+
+[data-home-page][data-mode="dark"] .border-slate-100,
+[data-home-page][data-mode="dark"] .border-slate-200 {
+  border-color: #475569;
+}
+
 .auth-page {
   height: 100%;
 }

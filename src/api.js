@@ -1,4 +1,4 @@
-export const BASE_API = "https://api.gantabyaa.in";
+export const BASE_API = (process.env.REACT_APP_API_BASE || "").replace(/\/+$/, "");
 const VISITOR = "@cobtravels/visitor_id";
 const VISITOR_SERVER_ID = "@cobtravels/visitor_server_id";
 const VISITOR_SESSION_ID = "@cobtravels/visitor_session_id";
@@ -228,6 +228,7 @@ async function requestWithRetry(path, options = {}, isRetry = false) {
     path.includes("/auth/google");
   const isPublicReferralReq =
     path.includes("/referrals/invite/") || path === "/api/v1/referrals/config";
+  const isPublicHomePageReq = path.startsWith("/api/v1/public/home-page");
 
   const isFormData = options.body instanceof FormData;
   let res = await fetch(BASE_API + path, {
@@ -242,7 +243,7 @@ async function requestWithRetry(path, options = {}, isRetry = false) {
   });
 
   // Handle 401 unauthorized once with single serialized refresh promise
-  if (res.status === 401 && !isAuthSessionReq && !isPublicReferralReq && !isRetry) {
+  if (res.status === 401 && !isAuthSessionReq && !isPublicReferralReq && !isPublicHomePageReq && !isRetry) {
     try {
       await refreshAccessToken();
       return await requestWithRetry(path, options, true);
@@ -252,7 +253,7 @@ async function requestWithRetry(path, options = {}, isRetry = false) {
     }
   }
 
-  if (res.status === 401 && !isAuthSessionReq && isRetry) {
+  if (res.status === 401 && !isAuthSessionReq && !isPublicReferralReq && !isPublicHomePageReq && isRetry) {
     clearTokens();
     if (onUnauthorizedCallback) {
       onUnauthorizedCallback();
