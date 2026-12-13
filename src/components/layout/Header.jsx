@@ -2,8 +2,8 @@ import { useTravel } from "../../contexts/TravelContext";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import {
-  UserRound, ChevronDown, User, Award, MessageSquareText, MapPinned, Files, ReceiptText,
-  Heart, Gift, LoaderCircle, Phone, Headphones, Menu, X,
+  UserRound, ChevronDown, User, Award, MessageSquareText, MapPinned,
+  Heart, LoaderCircle, Phone, Headphones, Menu, X,
   Search, Globe, LogOut, WalletCards
 } from "lucide-react";
 import CONTACTS from "../../config/contacts.json";

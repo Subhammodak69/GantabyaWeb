@@ -39,11 +39,10 @@ export default function ProfilePage() {
   const { isMember, toggleMember, handleLogout, user, setUser, selectPackage } = useTravel();
   const [packages, setPackages] = useState([]);
   const [sessions, setSessions] = useState([]);
-  const [sessionsLoading, setSessionsLoading] = useState(false);
+  const [, setSessionsLoading] = useState(false);
   const [sessionsError, setSessionsError] = useState("");
   const [sessionActionId, setSessionActionId] = useState("");
   const [loggingOutAll, setLoggingOutAll] = useState(false);
-  const [expandedSessions, setExpandedSessions] = useState({});
   const [sessionsExpanded, setSessionsExpanded] = useState(false);
   const [editing, setEditing] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
@@ -61,7 +60,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [editError, setEditError] = useState("");
-  const [profileFile, setProfileFile] = useState(null);
+  const [, setProfileFile] = useState(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [profilePreview, setProfilePreview] = useState("");
   const [toggles, setToggles] = useState({ notif: true, newsletter: true, sms: true });
@@ -96,10 +95,6 @@ export default function ProfilePage() {
   useEffect(() => {
     loadSessions();
   }, [loadSessions]);
-
-  const toggleSessionExpanded = (id) => {
-    setExpandedSessions((current) => ({ ...current, [id]: !current[id] }));
-  };
 
   const revokeSession = async (session) => {
     if (!session?.id || sessionActionId) return;
@@ -613,9 +608,7 @@ export default function ProfilePage() {
                   {sessionsError && (
                     <p className="rounded-xl bg-rose-50 p-2.5 text-xs text-rose-600">{sessionsError}</p>
                   )}
-                  {sessions.map((session) => {
-                    const isExpanded = Boolean(expandedSessions[session.id]);
-                    return (
+                  {sessions.map((session) => (
                       <article key={session.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="min-w-0 flex-1">
@@ -647,8 +640,7 @@ export default function ProfilePage() {
                           </button>
                         </div>
                       </article>
-                    );
-                  })}
+                    ))}
                   {sessions.length > 1 && (
                     <button
                       onClick={logoutEverywhere}
