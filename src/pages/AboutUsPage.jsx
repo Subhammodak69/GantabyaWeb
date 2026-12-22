@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
 import { Building2, Landmark } from "lucide-react";
 import Seo from "../components/Seo";
+import BUSINESSES from "../config/businesses.json";
 
 const GANTABYAA_DETAILS = [
-  ["Registered Trade Name", "GANTABYAA"],
-  ["Legal Name", "DIBYA ADHIKARY CHAKRABORTY"],
-  ["Business Constitution", "Sole Proprietorship"],
-  ["GSTIN", "19BXKPA2958M1ZY"],
+  ["Registered Trade Name", BUSINESSES.gantabyaa.tradeName],
+  ["Legal Name", BUSINESSES.gantabyaa.legalName],
+  ["Business Constitution", BUSINESSES.gantabyaa.businessType],
+  ["GSTIN", BUSINESSES.gantabyaa.gstin],
+  ["Registered Address", BUSINESSES.gantabyaa.addressLines.length ? BUSINESSES.gantabyaa.addressLines.join(", ") : "Please refer to the registered business documents."],
   ["Country", "India"],
 ];
 

@@ -10,7 +10,9 @@ import {
 } from "lucide-react";
 import Seo from "../components/Seo";
 import CoochbeharTravelLogo from "../components/CoochbeharTravelLogo";
-import COOCHBEHAR from "../config/coochbeharTravel.json";
+import BUSINESSES from "../config/businesses.json";
+
+const COOCHBEHAR = BUSINESSES.coochbeharTravel;
 
 const schema = {
   "@context": "https://schema.org",

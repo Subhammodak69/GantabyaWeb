@@ -7,10 +7,12 @@ import Seo from "../components/Seo";
 import CustomSelect from "../components/CustomSelect";
 import { submitCustomEnquiry } from "../api";
 import CONTACTS from "../config/contacts.json";
-import COOCHBEHAR from "../config/coochbeharTravel.json";
+import BUSINESSES from "../config/businesses.json";
 
 const primaryPhone = CONTACTS.phones[0];
 const primaryWhatsApp = CONTACTS.whatsapp[0];
+const GANTABYAA = BUSINESSES.gantabyaa;
+const COOCHBEHAR = BUSINESSES.coochbeharTravel;
 const whatsappLink = (contact, message = "Hello Gantabyaa, I need assistance planning a tour!") =>
   `https://wa.me/${contact.number.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 
@@ -384,11 +386,11 @@ export default function ContactUsPage() {
               <p className="eyebrow">Gantabyaa - Registered Business</p>
               <h3 className="section-title mb-4 text-lg">GANTABYAA</h3>
               <div className="space-y-2 break-words text-sm leading-6 text-slate-600">
-                <p>Holding No. 97/15106, Yubraj Hotel Building, Stall 18, B.S. Road, Ward No. 20, Cooch Behar, West Bengal - 736101, India</p>
-                <p><strong className="text-navy">Legal Name:</strong> Dibya Adhikary Chakraborty</p>
-                <p><strong className="text-navy">GSTIN:</strong> 19BXKPA2958M1ZY</p>
-                <p><strong className="text-navy">Email:</strong> <a href="mailto:info@gantabyaa.com" className="break-all text-primary hover:underline">info@gantabyaa.com</a></p>
-                <p><strong className="text-navy">Website:</strong> <a href="https://www.gantabyaa.com" target="_blank" rel="noopener noreferrer" className="break-all text-primary hover:underline">www.gantabyaa.com</a></p>
+                <p><strong className="text-navy">Legal Name:</strong> {GANTABYAA.legalName}</p>
+                <p><strong className="text-navy">GSTIN:</strong> {GANTABYAA.gstin}</p>
+                <p><strong className="text-navy">Registered address:</strong> {GANTABYAA.addressLines.length ? GANTABYAA.addressLines.join(", ") : "Please refer to the registered business documents."}</p>
+                <p><strong className="text-navy">Email:</strong> <a href={`mailto:${GANTABYAA.email}`} className="break-all text-primary hover:underline">{GANTABYAA.email}</a></p>
+                <p><strong className="text-navy">Website:</strong> <a href={GANTABYAA.website} target="_blank" rel="noopener noreferrer" className="break-all text-primary hover:underline">{GANTABYAA.website.replace("https://", "")}</a></p>
               </div>
             </div>
             {/* Why Book with Us */}

@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin } from "lucide-react";
 import CONTACTS from "../../config/contacts.json";
-import COOCHBEHAR from "../../config/coochbeharTravel.json";
+import BUSINESSES from "../../config/businesses.json";
 import CoochbeharTravelLogo from "../CoochbeharTravelLogo";
 
 const primaryWhatsApp = CONTACTS.whatsapp[0];
+const GANTABYAA = BUSINESSES.gantabyaa;
+const LEGACY_BUSINESS = BUSINESSES.coochbeharTravel;
 const whatsappLink = (contact) => `https://wa.me/${contact.number.replace(/\D/g, "")}`;
 
 const QUICK_LINKS = [
@@ -41,26 +43,25 @@ export default function Footer() {
               </span>
               <div>
                 <h3 className="text-base font-bold leading-none">Gantabyaa</h3>
-                <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-primary-300">Since 1994</p>
+                <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-primary-300">Coochbehar Travel · Since {LEGACY_BUSINESS.established}</p>
               </div>
             </div>
             <p className="text-sm leading-6 text-white/70">
               Thoughtful journeys across India and beyond, crafted for the moments you'll remember forever.
-              Trusted by 5,000+ travellers over three decades.
+              Inspired by Coochbehar Travel's travel experience since {LEGACY_BUSINESS.established}.
             </p>
             <div className="mt-5 border-t border-white/10 pt-5">
               <p className="text-xs font-bold uppercase tracking-wider text-primary-300">Associated Business</p>
               <CoochbeharTravelLogo compact className="mt-3" />
               <p className="mt-2 text-xs leading-5 text-white/65">
-                Gantabyaa and Coochbehar Travel are associated for digital presence and travel services,
-                but remain separate legal and taxation identities.
+                {BUSINESSES.relationship}
               </p>
               <p className="mt-2 text-[11px] leading-5 text-white/60">
-                {COOCHBEHAR.tradeName} · Legal name: {COOCHBEHAR.legalName}<br />
-                {COOCHBEHAR.businessType} · GSTIN: {COOCHBEHAR.gstin}<br />
-                Established: {COOCHBEHAR.established}<br />
-                {COOCHBEHAR.addressLines.join(", ")}<br />
-                {COOCHBEHAR.phone} · {COOCHBEHAR.email}
+                {LEGACY_BUSINESS.tradeName} · Legal name: {LEGACY_BUSINESS.legalName}<br />
+                {LEGACY_BUSINESS.businessType} · GSTIN: {LEGACY_BUSINESS.gstin}<br />
+                Established: {LEGACY_BUSINESS.established}<br />
+                {LEGACY_BUSINESS.addressLines.join(", ")}<br />
+                {LEGACY_BUSINESS.phone} · {LEGACY_BUSINESS.email}
               </p>
               <Link to="/coochbehar-travel" className="mt-2 inline-block text-xs font-bold text-white hover:text-primary-300">
                 About Coochbehar Travel
@@ -142,28 +143,48 @@ export default function Footer() {
               ))}
               <li className="flex items-start gap-2.5 text-sm text-white/65">
                 <MapPin size={15} className="mt-0.5 flex-shrink-0 text-primary-300" />
-                <span>{COOCHBEHAR.addressLines.join(", ")}</span>
+                <span>{LEGACY_BUSINESS.addressLines.join(", ")}</span>
               </li>
             </ul>
 
             {/* App Download CTA */}
             <div className="mt-6 rounded-xl border border-white/15 bg-white/5 p-4">
-              <p className="mb-2 text-xs font-semibold text-white/90">Download Our App</p>
-              <p className="mb-3 text-[11px] text-white/50">Plan trips on the go, get exclusive offers</p>
-              <div className="flex gap-2">
-                <a href="https://play.google.com/store/apps" target="_blank" rel="noopener noreferrer" className="flex h-9 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-[10px] font-semibold text-white transition hover:bg-white/20">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.199l2.302 2.302L16.698 14.112l-2.302-2.302 3.302-2.302zM5.864 2.658L16.8 8.991l-2.302 2.302-8.634-8.635z"/></svg>
-                  Google Play
-                </a>
-                <a href="https://www.apple.com/app-store/" target="_blank" rel="noopener noreferrer" className="flex h-9 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-[10px] font-semibold text-white transition hover:bg-white/20">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-                  App Store
-                </a>
-              </div>
+              <p className="text-sm font-semibold text-white/90">Gantabyaa Mobile App</p>
+              <p className="mt-1 text-xs text-white/60">Coming soon on Google Play</p>
             </div>
           </div>
         </div>
       </div>
+
+      <section className="mx-auto max-w-7xl border-t border-white/10 px-4 py-8 sm:px-6" aria-labelledby="footer-business-info">
+        <h2 id="footer-business-info" className="mb-5 font-display text-xl font-bold">Registered Business Information</h2>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <article className="rounded-xl bg-white/5 p-5">
+            <h3 className="font-display text-lg font-bold">{GANTABYAA.tradeName}</h3>
+            <dl className="mt-3 space-y-2 text-sm leading-6 text-white/70">
+              <div><dt className="inline font-semibold text-white/90">Proprietor: </dt><dd className="inline">{GANTABYAA.legalName}</dd></div>
+              <div><dt className="inline font-semibold text-white/90">GSTIN: </dt><dd className="inline">{GANTABYAA.gstin}</dd></div>
+              <div><dt className="inline font-semibold text-white/90">Constitution: </dt><dd className="inline">{GANTABYAA.businessType} · India</dd></div>
+              <div><dt className="inline font-semibold text-white/90">Launched: </dt><dd className="inline">{GANTABYAA.launched}</dd></div>
+              <div><dt className="inline font-semibold text-white/90">Registered address: </dt><dd className="inline">{GANTABYAA.addressLines.length ? GANTABYAA.addressLines.join(", ") : "Please refer to the registered business documents."}</dd></div>
+              <div><dt className="inline font-semibold text-white/90">Email: </dt><dd className="inline"><a className="hover:text-primary-300" href={`mailto:${GANTABYAA.email}`}>{GANTABYAA.email}</a></dd></div>
+            </dl>
+          </article>
+          <article className="rounded-xl bg-white/5 p-5">
+            <p className="text-xs font-bold uppercase tracking-wider text-primary-300">Associated legacy business</p>
+            <h3 className="mt-2 font-display text-lg font-bold">{LEGACY_BUSINESS.tradeName}</h3>
+            <p className="mt-1 font-semibold text-primary-300">Your Trusted Travel Partner Since {LEGACY_BUSINESS.established}</p>
+            <dl className="mt-3 space-y-2 text-sm leading-6 text-white/70">
+              <div><dt className="inline font-semibold text-white/90">Proprietor: </dt><dd className="inline">{LEGACY_BUSINESS.legalName}</dd></div>
+              <div><dt className="inline font-semibold text-white/90">GSTIN: </dt><dd className="inline">{LEGACY_BUSINESS.gstin}</dd></div>
+              <div><dt className="inline font-semibold text-white/90">Address: </dt><dd className="inline">{LEGACY_BUSINESS.addressLines.join(", ")}</dd></div>
+              <div><a className="hover:text-primary-300" href={`mailto:${LEGACY_BUSINESS.email}`}>{LEGACY_BUSINESS.email}</a></div>
+            </dl>
+            <Link to="/coochbehar-travel" className="mt-3 inline-block text-sm font-bold text-primary-300 hover:text-white">About Coochbehar Travel</Link>
+          </article>
+        </div>
+        <p className="mt-4 text-sm leading-6 text-white/60">{BUSINESSES.relationship}</p>
+      </section>
 
       {/* Bottom Bar */}
       <div className="border-t border-white/10 bg-navy-dark">
