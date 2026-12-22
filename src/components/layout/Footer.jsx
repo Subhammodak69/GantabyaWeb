@@ -165,7 +165,7 @@ export default function Footer() {
               <div><dt className="inline font-semibold text-white/90">Proprietor: </dt><dd className="inline">{GANTABYAA.legalName}</dd></div>
               <div><dt className="inline font-semibold text-white/90">GSTIN: </dt><dd className="inline">{GANTABYAA.gstin}</dd></div>
               <div><dt className="inline font-semibold text-white/90">Constitution: </dt><dd className="inline">{GANTABYAA.businessType} · India</dd></div>
-              <div><dt className="inline font-semibold text-white/90">Launched: </dt><dd className="inline">{GANTABYAA.launched}</dd></div>
+              <div><dt className="inline font-semibold text-white/90">Established: </dt><dd className="inline">{GANTABYAA.established}</dd></div>
               <div><dt className="inline font-semibold text-white/90">Registered address: </dt><dd className="inline">{GANTABYAA.addressLines.length ? GANTABYAA.addressLines.join(", ") : "Please refer to the registered business documents."}</dd></div>
               <div><dt className="inline font-semibold text-white/90">Email: </dt><dd className="inline"><a className="hover:text-primary-300" href={`mailto:${GANTABYAA.email}`}>{GANTABYAA.email}</a></dd></div>
             </dl>
