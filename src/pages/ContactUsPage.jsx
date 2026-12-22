@@ -11,7 +11,7 @@ import COOCHBEHAR from "../config/coochbeharTravel.json";
 
 const primaryPhone = CONTACTS.phones[0];
 const primaryWhatsApp = CONTACTS.whatsapp[0];
-const whatsappLink = (contact, message = "Hello Gantabya, I need assistance planning a tour!") =>
+const whatsappLink = (contact, message = "Hello Gantabyaa, I need assistance planning a tour!") =>
   `https://wa.me/${contact.number.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 
 const ENQUIRY_TYPES = [

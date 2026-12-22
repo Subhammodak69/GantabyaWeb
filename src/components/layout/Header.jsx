@@ -10,7 +10,7 @@ import CONTACTS from "../../config/contacts.json";
 
 const primaryPhone = CONTACTS.phones[0];
 const primaryWhatsApp = CONTACTS.whatsapp[0];
-const whatsappLink = (contact) => `https://wa.me/${contact.number.replace(/\D/g, "")}?text=${encodeURIComponent("Hello Gantabya, I need help planning a trip!")}`;
+const whatsappLink = (contact) => `https://wa.me/${contact.number.replace(/\D/g, "")}?text=${encodeURIComponent("Hello Gantabyaa, I need help planning a trip!")}`;
 
 function ProfileAvatar({ src }) {
   const [imageFailed, setImageFailed] = useState(false);
