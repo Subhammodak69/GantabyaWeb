@@ -335,11 +335,19 @@ export async function logout(all = false) {
 }
 export function fetchMe(){return request("/api/v1/auth/me",{},true);}
 export function updateMe(data){return request("/api/v1/account/me",{method:"PATCH",body:JSON.stringify(data)},true);}
-export async function deleteAccount({ identifier, otp, name = "", purpose = "LOGIN", visitor_id = "", referral_code = "" } = {}) {
+export async function deleteAccount({ identifier, otp, name = "", purpose = "DELETE_ACCOUNT", visitor_id = "", referral_code = "" } = {}) {
   const visitorId = visitor_id || await authVisitorId();
   return request("/api/v1/account/me", {
     method: "DELETE",
     body: JSON.stringify({ identifier, otp, name, purpose, ...(visitorId ? { visitor_id: visitorId } : {}), referral_code }),
+  }, true);
+}
+
+export async function deleteAccountData({ identifier, otp, purpose = "DELETE_ACCOUNT_DATA", visitor_id = "" } = {}) {
+  const visitorId = visitor_id || await authVisitorId();
+  return request("/api/v1/account/me/data", {
+    method: "DELETE",
+    body: JSON.stringify({ identifier, otp, purpose, ...(visitorId ? { visitor_id: visitorId } : {}) }),
   }, true);
 }
 export function fetchSessions(){return request("/api/v1/sessions/",{},true);}

@@ -12,6 +12,8 @@ import { useTravel } from "./contexts/TravelContext";
 const PackageDetailsPage = lazy(() => import("./pages/PackageDetailsPage"));
 const FixedTourEnquiryPage = lazy(() => import("./pages/FixedTourEnquiryPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const AccountDeletionPage = lazy(() => import("./pages/AccountDeletionPage"));
+const AccountDataDeletionPage = lazy(() => import("./pages/AccountDataDeletionPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const CustomTourEnquiryPage = lazy(() => import("./pages/CustomTourEnquiryPage"));
 const EnquiriesPage = lazy(() => import("./pages/EnquiriesPage"));
@@ -196,6 +198,8 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/account-deletion" element={<ProtectedRoute><Layout><AccountDeletionPage /></Layout></ProtectedRoute>} />
+        <Route path="/account-data-deletion" element={<ProtectedRoute><Layout><AccountDataDeletionPage /></Layout></ProtectedRoute>} />
         <Route path="/my-enquiries" element={<ProtectedRoute><Layout><EnquiriesPage /></Layout></ProtectedRoute>} />
         <Route path="/my-enquiries/:enquiryId/quotations" element={<ProtectedRoute><Layout><EnquiryQuotationsPage /></Layout></ProtectedRoute>} />
         <Route path="/my-enquiries/:enquiryId/quotations/:quotationId" element={<ProtectedRoute><Layout><QuotationDetailsPage /></Layout></ProtectedRoute>} />
