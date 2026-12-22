@@ -102,14 +102,15 @@ export default function ContactUsPage() {
         <div className="relative z-10 mx-auto w-full max-w-7xl">
           <div className="max-w-3xl">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-300">
-              We're Here for You
+              Your Next Journey Begins Here
             </p>
             <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-white">
-              Contact <span className="text-primary-300">Our Travel Businesses</span>
+              Contact <span className="text-primary-300">Us</span>
             </h1>
             <p className="mt-3 text-xs sm:text-sm text-white/80 leading-relaxed max-w-2xl">
-              Have questions about an upcoming holiday or need a tailored itinerary? Contact the
-              relevant business below. Gantabyaa and Coochbehar Travel remain separate legal entities.
+              Whether you are planning your first international holiday, exploring destinations
+              across India, looking for a premium customised experience or organising a corporate
+              or educational tour, our travel team is here to assist you.
             </p>
           </div>
         </div>
@@ -127,9 +128,9 @@ export default function ContactUsPage() {
               <Phone size={22} />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Call Us Anytime</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Call Our Travel Team</p>
               <h3 className="font-display text-base font-bold text-navy mt-0.5">{primaryPhone?.display || primaryPhone?.number}</h3>
-              <p className="text-xs text-slate-500 mt-1">Mon–Sun, 9:00 AM – 9:00 PM IST</p>
+              <p className="text-xs text-slate-500 mt-1">Speak directly with our travel team</p>
             </div>
           </a>
 
@@ -144,9 +145,9 @@ export default function ContactUsPage() {
               <MessageCircle size={22} />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">WhatsApp Chat</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Connect Through WhatsApp</p>
               <h3 className="font-display text-base font-bold text-navy mt-0.5">{primaryWhatsApp?.label || "Quick WhatsApp"}</h3>
-              <p className="text-xs text-slate-500 mt-1">{primaryWhatsApp?.display || primaryWhatsApp?.number}</p>
+              <p className="text-xs text-slate-500 mt-1">Share travel requirements and request itineraries</p>
             </div>
           </a>
 
@@ -159,9 +160,9 @@ export default function ContactUsPage() {
               <Mail size={22} />
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email Enquiries</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email Us</p>
               <h3 className="font-display text-base font-bold text-navy mt-0.5 truncate">{CONTACTS.emails[0]?.address}</h3>
-              <p className="text-xs text-slate-500 mt-1">Response within 2-4 hours</p>
+              <p className="text-xs text-slate-500 mt-1">Gantabyaa: info@gantabyaa.com</p>
             </div>
           </a>
 
@@ -204,10 +205,11 @@ export default function ContactUsPage() {
           {/* Left Column: Form (7 cols) */}
           <div className="lg:col-span-7">
             <div className="card p-6 sm:p-8">
-              <p className="eyebrow">Send a Message</p>
-              <h2 className="section-title text-xl sm:text-2xl mb-2">How Can We Help You?</h2>
+              <p className="eyebrow">Send Us Your Travel Enquiry</p>
+              <h2 className="section-title text-xl sm:text-2xl mb-2">Tell Us About Your Travel Plans</h2>
               <p className="text-xs text-slate-500 mb-6">
-                Fill in the details below and one of our holiday consultants will get back to you shortly.
+                Tell us a little about your travel plans, and our travel team will assist you in
+                exploring suitable destinations and experiences according to your requirements.
               </p>
 
               {submitted ? (
@@ -349,10 +351,10 @@ export default function ContactUsPage() {
 
           {/* Right Column: Office Address & Value Props (5 cols) */}
           <div className="space-y-6 lg:col-span-5">
-            {/* Office Location Card */}
+            {/* Coochbehar Travel Registered Office */}
             <div className="card p-6">
-              <p className="eyebrow">Registered Office</p>
-              <h3 className="section-title text-lg mb-4">Coochbehar Travel Office</h3>
+              <p className="eyebrow">Coochbehar Travel — Registered Office</p>
+              <h3 className="section-title text-lg mb-4">COOCH BEHAR TRAVEL</h3>
               
               <div className="space-y-4 text-xs text-slate-600">
                 <div className="flex items-start gap-3">
@@ -360,8 +362,7 @@ export default function ContactUsPage() {
                     <MapPin size={18} />
                   </div>
                   <div>
-                    <strong className="block text-navy font-bold">{CONTACTS.office.name}</strong>
-                    <span>{CONTACTS.office.address}</span>
+                    <span>{COOCHBEHAR.addressLines.join(", ")}</span>
                   </div>
                 </div>
 
@@ -370,9 +371,10 @@ export default function ContactUsPage() {
                     <Clock size={18} />
                   </div>
                   <div>
-                    <strong className="block text-navy font-bold">Office Timings</strong>
-                    <span>Monday – Saturday: 9:30 AM – 8:30 PM</span>
-                    <span className="block text-slate-400 text-[11px]">Sunday: 10:00 AM – 4:00 PM</span>
+                    <strong className="block text-navy font-bold">Registered Business Details</strong>
+                    <span>Legal Name: {COOCHBEHAR.legalName}</span>
+                    <span className="block">GSTIN: {COOCHBEHAR.gstin}</span>
+                    <span className="block">Established: {COOCHBEHAR.established}</span>
                   </div>
                 </div>
 
@@ -381,13 +383,25 @@ export default function ContactUsPage() {
                     <Phone size={18} />
                   </div>
                   <div>
-                    <strong className="block text-navy font-bold">Coochbehar Travel Helpline</strong>
+                    <strong className="block text-navy font-bold">Phone & WhatsApp</strong>
                     <a href={`tel:${COOCHBEHAR.phoneHref}`} className="block text-primary font-semibold hover:underline">
                       {COOCHBEHAR.phone}
                     </a>
                     <a href={`mailto:${COOCHBEHAR.email}`} className="block break-all text-primary font-semibold hover:underline">
                       {COOCHBEHAR.email}
                     </a>
+                  </div>
+
+                  <div className="card p-6">
+                    <p className="eyebrow">Gantabyaa — Registered Business</p>
+                    <h3 className="section-title text-lg mb-4">GANTABYAA</h3>
+                    <div className="space-y-2 text-xs leading-6 text-slate-600">
+                      <p>[Insert registered office address as per Gantabyaa's GST certificate.]</p>
+                      <p><strong className="text-navy">Legal Name:</strong> Dibya Adhikary Chakraborty</p>
+                      <p><strong className="text-navy">GSTIN:</strong> 19BXKPA2958M1ZY</p>
+                      <p><strong className="text-navy">Email:</strong> <a href="mailto:info@gantabyaa.com" className="text-primary hover:underline">info@gantabyaa.com</a></p>
+                      <p><strong className="text-navy">Website:</strong> <a href="https://www.gantabyaa.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">www.gantabyaa.com</a></p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -400,20 +414,20 @@ export default function ContactUsPage() {
                 <span className="text-xs font-bold uppercase tracking-wider">Trusted Legacy</span>
               </div>
               <h3 className="font-display text-lg font-bold text-white mb-4">
-                Why Plan With Us?
+                Why Connect With Us?
               </h3>
               <ul className="space-y-3 text-xs text-white/80">
                 <li className="flex items-center gap-2.5">
                   <ShieldCheck size={16} className="text-primary-300 shrink-0" />
-                  <span>Government Registered & Certified Tour Operators</span>
+                  <span>Associated with an established travel business since 1994</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Award size={16} className="text-primary-300 shrink-0" />
-                  <span>30+ Years of Excellence in Handcrafted Journeys</span>
+                  <span>Experienced and personalised travel assistance</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Headphones size={16} className="text-primary-300 shrink-0" />
-                  <span>Dedicated On-Trip Personal Concierge 24/7</span>
+                  <span>Carefully planned group departures and premium holidays</span>
                 </li>
               </ul>
             </div>
