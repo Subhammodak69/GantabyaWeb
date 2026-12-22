@@ -352,61 +352,45 @@ export default function ContactUsPage() {
           {/* Right Column: Office Address & Value Props (5 cols) */}
           <div className="space-y-6 lg:col-span-5">
             {/* Coochbehar Travel Registered Office */}
-            <div className="card p-6">
-              <p className="eyebrow">Coochbehar Travel — Registered Office</p>
-              <h3 className="section-title text-lg mb-4">COOCH BEHAR TRAVEL</h3>
-              
-              <div className="space-y-4 text-xs text-slate-600">
+            <div className="card min-w-0 p-6">
+              <p className="eyebrow">Coochbehar Travel - Registered Office</p>
+              <h3 className="section-title mb-4 text-lg">COOCH BEHAR TRAVEL</h3>
+              <div className="space-y-4 text-sm text-slate-600">
                 <div className="flex items-start gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary">
-                    <MapPin size={18} />
-                  </div>
-                  <div>
-                    <span>{COOCHBEHAR.addressLines.join(", ")}</span>
-                  </div>
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary"><MapPin size={18} /></div>
+                  <div className="min-w-0 flex-1">{COOCHBEHAR.addressLines.join(", ")}</div>
                 </div>
-
                 <div className="flex items-start gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary">
-                    <Clock size={18} />
-                  </div>
-                  <div>
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary"><Clock size={18} /></div>
+                  <div className="min-w-0 flex-1">
                     <strong className="block text-navy font-bold">Registered Business Details</strong>
                     <span>Legal Name: {COOCHBEHAR.legalName}</span>
                     <span className="block">GSTIN: {COOCHBEHAR.gstin}</span>
                     <span className="block">Established: {COOCHBEHAR.established}</span>
                   </div>
                 </div>
-
                 <div className="flex items-start gap-3">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary">
-                    <Phone size={18} />
-                  </div>
-                  <div>
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary"><Phone size={18} /></div>
+                  <div className="min-w-0 flex-1">
                     <strong className="block text-navy font-bold">Phone & WhatsApp</strong>
-                    <a href={`tel:${COOCHBEHAR.phoneHref}`} className="block text-primary font-semibold hover:underline">
-                      {COOCHBEHAR.phone}
-                    </a>
-                    <a href={`mailto:${COOCHBEHAR.email}`} className="block break-all text-primary font-semibold hover:underline">
-                      {COOCHBEHAR.email}
-                    </a>
-                  </div>
-
-                  <div className="card p-6">
-                    <p className="eyebrow">Gantabyaa — Registered Business</p>
-                    <h3 className="section-title text-lg mb-4">GANTABYAA</h3>
-                    <div className="space-y-2 text-xs leading-6 text-slate-600">
-                      <p>[Insert registered office address as per Gantabyaa's GST certificate.]</p>
-                      <p><strong className="text-navy">Legal Name:</strong> Dibya Adhikary Chakraborty</p>
-                      <p><strong className="text-navy">GSTIN:</strong> 19BXKPA2958M1ZY</p>
-                      <p><strong className="text-navy">Email:</strong> <a href="mailto:info@gantabyaa.com" className="text-primary hover:underline">info@gantabyaa.com</a></p>
-                      <p><strong className="text-navy">Website:</strong> <a href="https://www.gantabyaa.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">www.gantabyaa.com</a></p>
-                    </div>
+                    <a href={`tel:${COOCHBEHAR.phoneHref}`} className="block text-primary font-semibold hover:underline">{COOCHBEHAR.phone}</a>
+                    <a href={`mailto:${COOCHBEHAR.email}`} className="block break-all text-primary font-semibold hover:underline">{COOCHBEHAR.email}</a>
                   </div>
                 </div>
               </div>
             </div>
 
+            <div className="card min-w-0 p-6">
+              <p className="eyebrow">Gantabyaa - Registered Business</p>
+              <h3 className="section-title mb-4 text-lg">GANTABYAA</h3>
+              <div className="space-y-2 break-words text-sm leading-6 text-slate-600">
+                <p>Holding No. 97/15106, Yubraj Hotel Building, Stall 18, B.S. Road, Ward No. 20, Cooch Behar, West Bengal - 736101, India</p>
+                <p><strong className="text-navy">Legal Name:</strong> Dibya Adhikary Chakraborty</p>
+                <p><strong className="text-navy">GSTIN:</strong> 19BXKPA2958M1ZY</p>
+                <p><strong className="text-navy">Email:</strong> <a href="mailto:info@gantabyaa.com" className="break-all text-primary hover:underline">info@gantabyaa.com</a></p>
+                <p><strong className="text-navy">Website:</strong> <a href="https://www.gantabyaa.com" target="_blank" rel="noopener noreferrer" className="break-all text-primary hover:underline">www.gantabyaa.com</a></p>
+              </div>
+            </div>
             {/* Why Book with Us */}
             <div className="card p-6 bg-navy text-white">
               <div className="flex items-center gap-2 text-accent-300 mb-2">
