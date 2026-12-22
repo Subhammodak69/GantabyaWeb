@@ -246,13 +246,13 @@ export function HeroSection({ props }) {
               </button>
             </form>
             {props.popularDestinationsEnabled && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-slate-100 text-xs">
-                <span className="text-[11px] font-semibold text-slate-500 mr-1">Popular:</span>
+              <div className="mt-3 flex w-full flex-nowrap items-center gap-1.5 overflow-x-auto pt-2.5 pb-1 border-t border-slate-100 text-xs">
+                <span className="mr-1 shrink-0 text-[11px] font-semibold text-slate-500">Popular:</span>
                 {!loadingDestinations && destinations.slice(0, 5).map((destination) => (
                   <Link
                     key={destination.id || destination.slug || destination.name}
                     to={`/destinations/${encodeURIComponent(destination.slug || destination.id)}`}
-                    className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-primary-50 hover:text-primary"
+                    className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-primary-50 hover:text-primary"
                   >
                     {destination.name}
                   </Link>
