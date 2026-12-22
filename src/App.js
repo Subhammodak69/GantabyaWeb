@@ -34,6 +34,9 @@ const InviteLandingPage = lazy(() => import("./pages/InviteLandingPage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfService"));
 const ContactUsPage = lazy(() => import("./pages/ContactUsPage"));
+const CoochbeharTravelPage = lazy(() => import("./pages/CoochbeharTravelPage"));
+const AboutUsPage = lazy(() => import("./pages/AboutUsPage"));
+const CancellationRefundPolicyPage = lazy(() => import("./pages/CancellationRefundPolicy"));
 
 function RouteLoadingFallback() {
   return <div className="min-h-[50vh] bg-slate-50" aria-label="Loading page" role="status" />;
@@ -177,8 +180,11 @@ function AppRoutes() {
         <Route path="/:id" element={<Layout><PackageDetailsPage /></Layout>} />
         <Route path="/custom-tour-enquiry" element={<Layout><CustomTourEnquiryPage /></Layout>} />
         <Route path="/contact" element={<Layout><ContactUsPage /></Layout>} />
+        <Route path="/about" element={<Layout><AboutUsPage /></Layout>} />
+        <Route path="/coochbehar-travel" element={<Layout><CoochbeharTravelPage /></Layout>} />
         <Route path="/privacy-policy" element={<Layout><PrivacyPolicyPage /></Layout>} />
         <Route path="/terms-of-service" element={<Layout><TermsOfServicePage /></Layout>} />
+        <Route path="/cancellation-refund-policy" element={<Layout><CancellationRefundPolicyPage /></Layout>} />
         <Route path="/leaderboard" element={<Layout><LeaderboardPage /></Layout>} />
         <Route
           path="/profile"

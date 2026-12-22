@@ -109,10 +109,11 @@ export default function TermsOfService() {
           <div className="rounded-xl border border-slate-200 bg-white px-5 py-2 shadow-sm sm:px-8">
             <Section id="acceptance" title="1. Acceptance of Terms">
               <p>
-                By accessing this website or booking a tour, package, or service through
-                [Company Name] ("we," "us," "our"), you agree to be bound by these Terms of
-                Service and our Privacy Policy. If you do not agree with any part of these terms,
-                please do not use our website or services.
+                By accessing this website or booking a tour, package or service through Gantabyaa,
+                or through Coochbehar Travel where specifically identified, you agree to these
+                Terms of Service and our Privacy Policy. Gantabyaa and Coochbehar Travel are
+                separate legal and taxation identities. The business named on your confirmation,
+                invoice or payment record is responsible for that service and transaction.
               </p>
               <p>
                 These terms apply to all visitors, users, and travelers who book domestic or
@@ -249,8 +250,8 @@ export default function TermsOfService() {
 
             <Section id="ip" title="11. Intellectual Property">
               <p>
-                All text, images, itineraries, logos, and other content on this website are owned
-                by or licensed to [Company Name] and are protected by copyright and trademark law.
+                All text, images, itineraries, logos and other content on this website are owned
+                by or licensed to the relevant brand owner and are protected by copyright and trademark law.
                 You may not reproduce, distribute, or create derivative works from our content
                 without prior written permission.
               </p>
@@ -268,7 +269,8 @@ export default function TermsOfService() {
               <p>
                 These terms are governed by the laws of India, without regard to conflict-of-law
                 principles. Any dispute arising from these terms or your booking will be subject
-                to the exclusive jurisdiction of the courts of [City, State].
+                to the exclusive jurisdiction of the courts of Cooch Behar, West Bengal, for
+                Coochbehar Travel services and the applicable business jurisdiction for Gantabyaa services.
               </p>
               <p>
                 Where required by local consumer protection law in your place of residence,
@@ -288,13 +290,17 @@ export default function TermsOfService() {
 
             <Section id="contact" title="15. Contact Us">
               <p>
-                If you have questions about these terms, reach us at{" "}
-                <a href="mailto:hello@yourcompany.com" className="font-semibold text-amber-600 hover:underline">
-                  hello@yourcompany.com
+                For Gantabyaa terms, contact{" "}
+                <a href="mailto:info@gantabyaa.com" className="font-semibold text-amber-600 hover:underline">
+                  info@gantabyaa.com
                 </a>{" "}
-                or through our{" "}
-                <Link to="/custom-tour-enquiry" className="font-semibold text-amber-600 hover:underline">
-                  enquiry form
+                . For Coochbehar Travel terms, contact{" "}
+                <a href="mailto:coochbehartravels2014@gmail.com" className="font-semibold text-amber-600 hover:underline">
+                  coochbehartravels2014@gmail.com
+                </a>{" "}
+                or use the{" "}
+                <Link to="/contact" className="font-semibold text-amber-600 hover:underline">
+                  contact page
                 </Link>
                 .
               </p>

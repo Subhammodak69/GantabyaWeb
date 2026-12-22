@@ -106,10 +106,11 @@ export default function PrivacyPolicy() {
           <div className="rounded-xl border border-slate-200 bg-white px-5 py-2 shadow-sm sm:px-8">
             <Section id="intro" title="1. Introduction">
               <p>
-                This policy explains how [Company Name] ("we," "us," "our") collects, uses,
-                shares, and protects your personal information when you visit our website, enquire
-                about a tour, or book a package with us. By using our website or services, you
-                agree to the practices described here.
+                This policy explains how Gantabyaa and, where applicable, Coochbehar Travel collect,
+                use, share and protect personal information when you visit this website, enquire
+                about a tour or book a package. The business that directly provides the service
+                is responsible for the information collected for that service. Gantabyaa and
+                Coochbehar Travel remain separate legal and taxation identities.
               </p>
             </Section>
 
@@ -227,13 +228,17 @@ export default function PrivacyPolicy() {
 
             <Section id="contact" title="12. Contact Us">
               <p>
-                For questions about this policy or to exercise your privacy rights, contact us at{" "}
-                <a href="mailto:privacy@yourcompany.com" className="font-semibold text-amber-600 hover:underline">
-                  privacy@yourcompany.com
+                For Gantabyaa privacy questions, contact{" "}
+                <a href="mailto:info@gantabyaa.com" className="font-semibold text-amber-600 hover:underline">
+                  info@gantabyaa.com
                 </a>{" "}
-                or through our{" "}
-                <Link to="/custom-tour-enquiry" className="font-semibold text-amber-600 hover:underline">
-                  enquiry form
+                . For Coochbehar Travel enquiries, contact{" "}
+                <a href="mailto:coochbehartravels2014@gmail.com" className="font-semibold text-amber-600 hover:underline">
+                  coochbehartravels2014@gmail.com
+                </a>{" "}
+                or use the{" "}
+                <Link to="/contact" className="font-semibold text-amber-600 hover:underline">
+                  contact page
                 </Link>
                 .
               </p>

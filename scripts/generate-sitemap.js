@@ -10,8 +10,11 @@ const PUBLIC_ROUTES = [
   { path: "/leaderboard", changefreq: "weekly", priority: "0.6" },
   { path: "/custom-tour-enquiry", changefreq: "monthly", priority: "0.8" },
   { path: "/contact", changefreq: "monthly", priority: "0.7" },
+  { path: "/about", changefreq: "monthly", priority: "0.7" },
+  { path: "/coochbehar-travel", changefreq: "monthly", priority: "0.8" },
   { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
   { path: "/terms-of-service", changefreq: "yearly", priority: "0.3" },
+  { path: "/cancellation-refund-policy", changefreq: "yearly", priority: "0.3" },
 ];
 
 function escapeXml(value) {

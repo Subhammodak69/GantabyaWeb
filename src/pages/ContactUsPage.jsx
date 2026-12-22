@@ -7,6 +7,7 @@ import Seo from "../components/Seo";
 import CustomSelect from "../components/CustomSelect";
 import { submitCustomEnquiry } from "../api";
 import CONTACTS from "../config/contacts.json";
+import COOCHBEHAR from "../config/coochbeharTravel.json";
 
 const primaryPhone = CONTACTS.phones[0];
 const primaryWhatsApp = CONTACTS.whatsapp[0];
@@ -91,8 +92,8 @@ export default function ContactUsPage() {
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
       <Seo
-        title="Contact Gantabyaa | Travel Enquiries & Support"
-        description="Contact Gantabyaa for holiday enquiries, custom itineraries, destination planning and expert travel support."
+        title="Contact Gantabyaa & Coochbehar Travel"
+        description="Contact Gantabyaa or Coochbehar Travel for holiday enquiries, custom itineraries and official business support."
         path="/contact"
         robots="index,follow"
       />
@@ -104,10 +105,11 @@ export default function ContactUsPage() {
               We're Here for You
             </p>
             <h1 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl text-white">
-              Contact <span className="text-primary-300">Gantabyaa</span>
+              Contact <span className="text-primary-300">Our Travel Businesses</span>
             </h1>
             <p className="mt-3 text-xs sm:text-sm text-white/80 leading-relaxed max-w-2xl">
-              Have questions about an upcoming holiday or need a tailored itinerary? Our expert holiday planners are ready to guide you every step of the way.
+              Have questions about an upcoming holiday or need a tailored itinerary? Contact the
+              relevant business below. Gantabyaa and Coochbehar Travel remain separate legal entities.
             </p>
           </div>
         </div>
@@ -349,8 +351,8 @@ export default function ContactUsPage() {
           <div className="space-y-6 lg:col-span-5">
             {/* Office Location Card */}
             <div className="card p-6">
-              <p className="eyebrow">Head Office</p>
-              <h3 className="section-title text-lg mb-4">Visit Our Office</h3>
+              <p className="eyebrow">Registered Office</p>
+              <h3 className="section-title text-lg mb-4">Coochbehar Travel Office</h3>
               
               <div className="space-y-4 text-xs text-slate-600">
                 <div className="flex items-start gap-3">
@@ -379,12 +381,13 @@ export default function ContactUsPage() {
                     <Phone size={18} />
                   </div>
                   <div>
-                    <strong className="block text-navy font-bold">Helpline</strong>
-                    {CONTACTS.phones.map((contact) => (
-                      <a key={contact.number} href={`tel:${contact.number}`} className="block text-primary font-semibold hover:underline">
-                        {contact.display || contact.number}
-                      </a>
-                    ))}
+                    <strong className="block text-navy font-bold">Coochbehar Travel Helpline</strong>
+                    <a href={`tel:${COOCHBEHAR.phoneHref}`} className="block text-primary font-semibold hover:underline">
+                      {COOCHBEHAR.phone}
+                    </a>
+                    <a href={`mailto:${COOCHBEHAR.email}`} className="block break-all text-primary font-semibold hover:underline">
+                      {COOCHBEHAR.email}
+                    </a>
                   </div>
                 </div>
               </div>

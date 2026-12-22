@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin } from "lucide-react";
 import CONTACTS from "../../config/contacts.json";
+import COOCHBEHAR from "../../config/coochbeharTravel.json";
+import CoochbeharTravelLogo from "../CoochbeharTravelLogo";
 
 const primaryWhatsApp = CONTACTS.whatsapp[0];
 const whatsappLink = (contact) => `https://wa.me/${contact.number.replace(/\D/g, "")}`;
@@ -11,8 +13,11 @@ const QUICK_LINKS = [
   { label: "Public Leaderboard", path: "/leaderboard" },
   { label: "Custom Tour", path: "/custom-tour-enquiry" },
   { label: "Contact Us", path: "/contact" },
+  { label: "About Us", path: "/about" },
+  { label: "About Coochbehar Travel", path: "/coochbehar-travel" },
   { label: "Privacy Policy", path: "/privacy-policy" },
   { label: "Terms of Service", path: "/terms-of-service" },
+  { label: "Cancellation & Refund Policy", path: "/cancellation-refund-policy" },
 ];
 
 const TOUR_CATEGORIES = [
@@ -41,6 +46,24 @@ export default function Footer() {
               Thoughtful journeys across India and beyond, crafted for the moments you'll remember forever.
               Trusted by 5,000+ travellers over three decades.
             </p>
+            <div className="mt-5 border-t border-white/10 pt-5">
+              <p className="text-xs font-bold uppercase tracking-wider text-primary-300">Associated Business</p>
+              <CoochbeharTravelLogo compact className="mt-3" />
+              <p className="mt-2 text-xs leading-5 text-white/65">
+                Gantabyaa and Coochbehar Travel are associated for digital presence and travel services,
+                but remain separate legal and taxation identities.
+              </p>
+              <p className="mt-2 text-[11px] leading-5 text-white/60">
+                {COOCHBEHAR.tradeName} · Legal name: {COOCHBEHAR.legalName}<br />
+                {COOCHBEHAR.businessType} · GSTIN: {COOCHBEHAR.gstin}<br />
+                Established: {COOCHBEHAR.established}<br />
+                {COOCHBEHAR.addressLines.join(", ")}<br />
+                {COOCHBEHAR.phone} · {COOCHBEHAR.email}
+              </p>
+              <Link to="/coochbehar-travel" className="mt-2 inline-block text-xs font-bold text-white hover:text-primary-300">
+                About Coochbehar Travel
+              </Link>
+            </div>
             {/* Social Icons */}
             <div className="mt-5 flex items-center gap-3">
               <a href="https://www.facebook.com/profile.php?id=61594802771116" target="_blank" rel="noopener noreferrer" className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-white/70 transition hover:bg-primary hover:text-white" aria-label="Facebook">
@@ -117,7 +140,7 @@ export default function Footer() {
               ))}
               <li className="flex items-start gap-2.5 text-sm text-white/65">
                 <MapPin size={15} className="mt-0.5 flex-shrink-0 text-primary-300" />
-                <span>Cooch Behar, West Bengal, India</span>
+                <span>{COOCHBEHAR.addressLines.join(", ")}</span>
               </li>
             </ul>
 
@@ -144,7 +167,7 @@ export default function Footer() {
       <div className="border-t border-white/10 bg-navy-dark">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-white/50 sm:flex-row sm:px-6">
           <span>© {new Date().getFullYear()} Gantabyaa · All rights reserved</span>
-          <span>Powered by Coochbehar travels</span>
+          <span>Gantabyaa · Associated with Coochbehar Travel</span>
           <div className="flex items-center gap-4">
             <Link to="/privacy-policy" className="transition hover:text-white">Privacy Policy</Link>
             <span>·</span>
