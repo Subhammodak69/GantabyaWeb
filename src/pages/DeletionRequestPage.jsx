@@ -14,6 +14,7 @@ export default function DeletionRequestPage({ mode = "account" }) {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [deliveryTarget, setDeliveryTarget] = useState("");
   const isAccountDeletion = mode === "account";
   const identifier = user?.mobile || user?.email || "";
 
@@ -25,7 +26,8 @@ export default function DeletionRequestPage({ mode = "account" }) {
     setSending(true);
     setError("");
     try {
-      await requestOtp(identifier, isAccountDeletion ? "DELETE_ACCOUNT" : "DELETE_ACCOUNT_DATA");
+      const response = await requestOtp(identifier, isAccountDeletion ? "DELETE_ACCOUNT" : "DELETE_ACCOUNT_DATA");
+      setDeliveryTarget(response?.data?.delivery_identifier || identifier);
       setConfirmOpen(false);
       setOtp("");
       setOtpOpen(true);
@@ -158,7 +160,7 @@ export default function DeletionRequestPage({ mode = "account" }) {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-black text-navy">Verify deletion</h2>
-                <p className="mt-2 text-sm text-slate-600">Enter the verification code sent to <strong>{identifier}</strong>.</p>
+                <p className="mt-2 text-sm text-slate-600">Enter the verification code sent to <strong>{deliveryTarget || identifier}</strong>.</p>
               </div>
               <button type="button" onClick={() => !deleting && setOtpOpen(false)} aria-label="Close"><X size={20} /></button>
             </div>
