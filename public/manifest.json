@@ -3,14 +3,14 @@
   "name": "Gantabyaa",
   "icons": [
     {
-      "src": "gantabyaa-transparent.png",
-      "sizes": "1254x1254",
+      "src": "gantabyaa-transparent-192.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "gantabyaa-transparent.png",
+      "src": "gantabyaa-transparent-512.png",
       "type": "image/png",
-      "sizes": "1254x1254"
+      "sizes": "512x512"
     }
   ],
   "start_url": ".",
