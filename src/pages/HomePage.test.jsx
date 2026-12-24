@@ -14,14 +14,11 @@ describe("getVisibleHomePageSections", () => {
     expect(sections.map((section) => section.type)).toEqual([
       "hero",
       "category_tabs",
-      "featured_packages",
       "destination_grid",
-      "cta",
       "package_grid",
       "package_grid",
       "testimonials",
-      "feature_grid",
-      "image_text",
+      "cta",
     ]);
   });
 

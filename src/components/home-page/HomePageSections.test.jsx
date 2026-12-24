@@ -4,7 +4,7 @@ import { CategoryTabsSection, CtaSection, HeroSection } from "./HomePageSections
 jest.mock("react-router-dom", () => ({
   Link: ({ children, to }) => <a href={to}>{children}</a>,
   useNavigate: () => jest.fn(),
-}));
+}), { virtual: true });
 
 jest.mock("../../api", () => ({
   fetchDestinations: () => new Promise(() => {}),
