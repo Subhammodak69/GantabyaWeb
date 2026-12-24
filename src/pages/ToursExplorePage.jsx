@@ -9,8 +9,7 @@ import PackageCard from "../components/PackageCard";
 import CustomSelect from "../components/CustomSelect";
 import usePackages from "../hooks/usePackages";
 import useScrollReveal from "../hooks/useScrollReveal";
-
-const HERO_BG = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2000&q=90";
+import useHeroImages from "../homePage/useHeroImages";
 
 const QUICK_FILTERS = [
   { label: "All Tours", icon: Compass, match: (params) => !params.get("type") && !params.get("is_featured") && !params.get("badge"), getQuery: () => ({}) },
@@ -24,6 +23,7 @@ export default function ToursExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const revealRef = useScrollReveal();
+  const { heroImages } = useHeroImages();
 
   const searchParam = searchParams.get("search") || "";
   const typeParam = searchParams.get("type") || "";
@@ -119,7 +119,7 @@ export default function ToursExplorePage() {
       />
       {/* Top Banner */}
       <section className="relative flex min-h-[280px] items-center overflow-hidden bg-navy px-4 pb-12 pt-12 text-white sm:px-6 lg:px-12">
-        <img className="absolute inset-0 h-full w-full object-cover object-center opacity-30 brightness-75" src={HERO_BG} alt="Explore tours background" />
+        <img className="absolute inset-0 h-full w-full object-cover object-center opacity-30 brightness-75" src={heroImages.tours} alt="Explore tours background" />
         <div className="absolute inset-0 bg-gradient-to-r from-navy-dark via-navy/85 to-primary-950/70" />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl">

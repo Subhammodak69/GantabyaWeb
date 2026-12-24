@@ -3,14 +3,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight, MapPin, RefreshCw } from "lucide-react";
 import Seo from "../components/Seo";
 import { fetchAllDestinations } from "../api";
-
-const HERO_BG = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2000&q=90";
+import useHeroImages from "../homePage/useHeroImages";
 
 function destinationPath(destination) {
   return `/destinations/${encodeURIComponent(destination.slug || destination.id)}`;
 }
 
 export default function DestinationsPage() {
+  const { heroImages } = useHeroImages();
   const [destinations, setDestinations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -32,7 +32,7 @@ export default function DestinationsPage() {
         path="/destinations"
       />
       <section className="relative flex min-h-[280px] items-center overflow-hidden bg-navy px-4 py-12 text-white sm:px-6 lg:px-12">
-        <img className="absolute inset-0 h-full w-full object-cover object-center opacity-30 brightness-75" src={HERO_BG} alt="Mountain travel landscape" />
+        <img className="absolute inset-0 h-full w-full object-cover object-center opacity-30 brightness-75" src={heroImages.destinations} alt="Mountain travel landscape" />
         <div className="absolute inset-0 bg-gradient-to-r from-navy-dark via-navy/85 to-primary-950/70" />
         <div className="relative z-10 mx-auto w-full max-w-7xl">
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-300">Find your next escape</p>

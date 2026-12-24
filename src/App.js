@@ -8,6 +8,7 @@ import HomePage from "./pages/HomePage";
 import { captureReferralFromUrl } from "./api";
 import useVisitorTracking from "./hooks/useVisitorTracking";
 import { useTravel } from "./contexts/TravelContext";
+import useHeroImages from "./homePage/useHeroImages";
 
 const PackageDetailsPage = lazy(() => import("./pages/PackageDetailsPage"));
 const FixedTourEnquiryPage = lazy(() => import("./pages/FixedTourEnquiryPage"));
@@ -47,11 +48,12 @@ function RouteLoadingFallback() {
 
 function Layout({ children }) {
   const location = useLocation();
+  const { heroImages } = useHeroImages();
   const isAuthPage = location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/invite";
   const isFullScreenAuthPage = location.pathname === "/login" || location.pathname === "/signup";
   const hero = {
-    "/wishlist": { image: "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=2000&q=90", eyebrow: "Saved for later", title: "Journeys Worth", accent: "Keeping.", alt: "Scenic travel destination" },
-    "/referrals": { image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=2000&q=90", eyebrow: "Bring someone along", title: "Travel is Better", accent: "Together.", alt: "Friends travelling together" },
+    "/wishlist": { image: heroImages.wishlist, eyebrow: "Saved for later", title: "Journeys Worth", accent: "Keeping.", alt: "Scenic travel destination" },
+    "/referrals": { image: heroImages.referrals, eyebrow: "Bring someone along", title: "Travel is Better", accent: "Together.", alt: "Friends travelling together" },
   }[location.pathname];
   return (
     <main className={`${isFullScreenAuthPage ? "auth-layout" : "min-h-screen"} flex flex-col bg-slate-50`}>

@@ -2,12 +2,12 @@ import { useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { CheckCircle2, AlertCircle, Gift, ArrowRight, Compass, Sparkles, LoaderCircle, Users } from "lucide-react";
 import { validateInviteToken, clearReferralCode } from "../api";
-
-const INVITE_BG = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2000&q=90";
+import useHeroImages from "../homePage/useHeroImages";
 
 export default function InviteLandingPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { heroImages } = useHeroImages();
 
   const [status, setStatus] = useState("checking");
   const [errorMessage, setErrorMessage] = useState("");
@@ -88,7 +88,7 @@ export default function InviteLandingPage() {
     <main className="relative flex min-h-[90vh] items-center justify-center overflow-hidden bg-navy px-4 py-16 text-white sm:px-6 lg:px-8">
       <img
         className="absolute inset-0 h-full w-full object-cover opacity-25 brightness-75"
-        src={INVITE_BG}
+        src={heroImages.invite}
         alt="Scenic travel background"
       />
       <div className="absolute inset-0 bg-gradient-to-tr from-navy-dark via-navy/90 to-primary-950/80" />

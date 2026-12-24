@@ -3,7 +3,7 @@ import { Award, BarChart3, RefreshCw, TrendingUp, Users } from "lucide-react";
 import Seo from "../components/Seo";
 import { fetchAccountPoints, fetchPublicRanking } from "../api";
 import { useTravel } from "../contexts/TravelContext";
-import heroLandscape from "../assets/hero-landscape.svg";
+import useHeroImages from "../homePage/useHeroImages";
 
 const PAGE_SIZE = 10;
 
@@ -20,6 +20,7 @@ function formatPoints(value) {
 
 export default function LeaderboardPage() {
   const { isMember } = useTravel();
+  const { heroImages } = useHeroImages();
   const [customers, setCustomers] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [page, setPage] = useState(1);
@@ -102,7 +103,7 @@ export default function LeaderboardPage() {
       <Seo title="Travelers Leaderboard | Gantabyaa" description="Explore the public Gantabyaa travel points leaderboard and celebrate our top travelers." path="/leaderboard" />
       <main className="min-h-screen bg-slate-50 pb-12">
         <section className="relative isolate overflow-hidden bg-navy px-4 py-12 text-white sm:px-6 lg:px-12">
-          <img src={heroLandscape} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={heroImages.leaderboard} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/55 to-navy/70" />
           <div className="relative z-10 mx-auto max-w-4xl text-center">
             <Award className="mx-auto text-amber-300" size={34} />
