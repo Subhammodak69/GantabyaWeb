@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { CategoryTabsSection, CtaSection, HeroSection } from "./HomePageSections";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { CategoryTabsSection, CtaSection, HeroSection, ImageTextSection } from "./HomePageSections";
 
 jest.mock("react-router-dom", () => ({
   Link: ({ children, to, ...props }) => <a href={to} {...props}>{children}</a>,
@@ -81,5 +81,33 @@ describe("sketch-inspired home page sections", () => {
     expect(screen.getByRole("link", { name: "Facebook" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Instagram" })).toBeTruthy();
     expect(container.querySelector(".home-page-social-links")).toBeTruthy();
+  });
+});
+
+describe("ImageTextSection", () => {
+  it("falls back to the image when the configured video cannot be played", async () => {
+    const { container } = render(
+      <ImageTextSection
+        props={{
+          eyebrow: "About",
+          title: "Travel with us",
+          highlight: "",
+          body: "",
+          image: "https://cdn.example.com/fallback.jpg",
+          imageAlt: "Travel fallback",
+          video: "https://cdn.example.com/unsupported-source",
+          imageLabel: "",
+          badges: [],
+          actions: [],
+        }}
+      />,
+    );
+
+    const video = container.querySelector("video");
+    expect(video).toBeTruthy();
+    fireEvent.error(video);
+    await waitFor(() => expect(container.querySelector("video")).toBeNull());
+    expect(screen.getByAltText("Travel fallback").getAttribute("src"))
+      .toBe("https://cdn.example.com/fallback.jpg");
   });
 });

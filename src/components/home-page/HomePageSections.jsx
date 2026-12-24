@@ -474,19 +474,35 @@ export function FeatureGridSection({ props }) {
 }
 
 export function ImageTextSection({ props }) {
+  const [videoFailed, setVideoFailed] = useState(false);
+
   return (
     <section className="border-t border-slate-200 bg-white" data-reveal>
       <div className="mx-auto grid max-w-7xl lg:grid-cols-2">
         <div
           className="relative min-h-[300px] overflow-hidden group lg:min-h-[420px]"
-          onMouseEnter={(event) => event.currentTarget.querySelector("video")?.play()}
+          onMouseEnter={(event) => {
+            const video = event.currentTarget.querySelector("video");
+            if (!video) return;
+            video.play()?.catch(() => setVideoFailed(true));
+          }}
           onMouseLeave={(event) => {
             const video = event.currentTarget.querySelector("video");
             if (video) { video.pause(); video.currentTime = 0; }
           }}
         >
           {props.image && <img className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700 group-hover:opacity-0" src={props.image} alt={props.imageAlt} loading="lazy" />}
-          {props.video && <video className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100" src={props.video} muted loop playsInline preload="none" />}
+          {props.video && !videoFailed && (
+            <video
+              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+              src={props.video}
+              muted
+              loop
+              playsInline
+              preload="none"
+              onError={() => setVideoFailed(true)}
+            />
+          )}
           {props.imageLabel && <span className="absolute bottom-4 left-4 rounded-lg bg-navy/90 backdrop-blur px-3 py-1 text-xs font-bold text-white">{props.imageLabel}</span>}
         </div>
         <div className="flex flex-col justify-center p-8 sm:p-12">
