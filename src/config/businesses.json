@@ -1,11 +1,22 @@
 {
   "gantabyaa": {
-    "tradeName": "GANTABYAA",
+    "tradeName": "GANTABYA",
     "brandName": "Gantabyaa",
-    "legalName": "Dibya Adhikary Chakraborty",
-    "businessType": "Sole Proprietorship",
+    "legalName": "DIBYA ADHIKARY CHAKRABORTY",
+    "businessType": "Proprietorship",
     "gstin": "19BXKPA2958M1ZY",
-    "addressLines": [],
+    "addressLines": [
+      "Floor No.: NA",
+      "Building/Flat No.: Holding No. 684/18/12175/8",
+      "Name of Premises/Building: Idal Complex 1",
+      "Road/Street: H.N. Road",
+      "Nearby Landmark: Cooch Behar Club Durgotsav",
+      "Locality/Sub-locality: Ward No. 16",
+      "City/Town/Village: Cooch Behar",
+      "District: Cooch Behar",
+      "State: West Bengal",
+      "PIN Code: 736101"
+    ],
     "email": "info@gantabyaa.com",
     "website": "https://www.gantabyaa.com",
     "established": "2026"
@@ -14,7 +25,7 @@
     "tradeName": "COOCH BEHAR TRAVEL",
     "brandName": "Coochbehar Travel",
     "legalName": "Lipika Chakraborty",
-    "businessType": "Sole Proprietorship",
+    "businessType": "Proprietorship",
     "gstin": "19AGEPC8638A2ZL",
     "established": "1994",
     "addressLines": [
