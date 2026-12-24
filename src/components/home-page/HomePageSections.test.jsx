@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { HeroSection } from "./HomePageSections";
+import { CategoryTabsSection, CtaSection, HeroSection } from "./HomePageSections";
 
 jest.mock("react-router-dom", () => ({
+  Link: ({ children, to }) => <a href={to}>{children}</a>,
   useNavigate: () => jest.fn(),
 }));
 
@@ -33,5 +34,49 @@ describe("HeroSection", () => {
     expect(image.getAttribute("src")).toBe("https://cdn.example.com/admin-hero.jpg");
     expect(image.style.opacity).toBe("0.68");
     expect(container.querySelector(".bg-gradient-to-r").style.opacity).toBe("0.45");
+  });
+});
+
+describe("sketch-inspired home page sections", () => {
+  it("renders the popular category schedule pills", () => {
+    render(
+      <CategoryTabsSection
+        props={{
+          title: "Popular Categories",
+          items: [
+            { title: "Summer Schedule 27", icon: "Compass", link: "/tours" },
+            { title: "Winter Schedule 27", icon: "MapPin", link: "/tours" },
+            { title: "Pujo Schedule 27", icon: "Globe", link: "/tours" },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Popular Categories" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Summer Schedule 27" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Winter Schedule 27" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Pujo Schedule 27" })).toBeTruthy();
+  });
+
+  it("renders the social bar actions", () => {
+    render(
+      <CtaSection
+        props={{
+          title: "Follow Gantabyaa",
+          body: "",
+          style: "light",
+          actions: [
+            { label: "WhatsApp", url: "https://wa.me/919932204885", style: "whatsapp" },
+            { label: "Facebook", url: "https://facebook.com/gantabyaa", style: "primary" },
+            { label: "Instagram", url: "https://instagram.com/gantabyaa", style: "outline" },
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Follow Gantabyaa" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "WhatsApp" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Facebook" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Instagram" })).toBeTruthy();
   });
 });

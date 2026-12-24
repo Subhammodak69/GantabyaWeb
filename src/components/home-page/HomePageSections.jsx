@@ -1,8 +1,8 @@
 import { useEffect, useState, createElement } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowRight, Award, Compass, Globe, Headphones, HeartHandshake, MapPin,
-  MessageCircle, Search, ShieldCheck, Sparkle, Sparkles, Star, Tag,
+  ArrowRight, Award, Headphones, HeartHandshake, MapPin,
+  MessageCircle, Search, ShieldCheck, Sparkle, Star,
 } from "lucide-react";
 import PackageCard from "../PackageCard";
 import CustomSelect from "../CustomSelect";
@@ -10,7 +10,6 @@ import { fetchDestinations } from "../../api";
 import usePackages from "../../hooks/usePackages";
 
 const HERO_ICON = Award;
-const CATEGORY_ICONS = { Compass, MapPin, Globe, Sparkles, Tag, Sparkle };
 const FEATURE_ICONS = { Award, ShieldCheck, Headphones, HeartHandshake };
 const INTERNAL_LINKS = new Set([
   "/tours",
@@ -271,19 +270,19 @@ export function HeroSection({ props }) {
 
 export function CategoryTabsSection({ props }) {
   return (
-    <section className="border-b border-slate-200 bg-white py-4 shadow-sm">
+    <section className="border-y border-slate-200 bg-white py-5">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <h2 className="font-display text-xl font-bold text-navy">{props.title || "Popular Categories"}</h2>
+        <div className="mt-4 flex gap-3 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
           {props.items.map((category, index) => {
-            const Icon = CATEGORY_ICONS[category.icon] || Compass;
             const link = internalLink(category.link);
             return (
-              <Link key={`${category.title}-${index}`} to={link} className="group flex flex-col items-center rounded-xl p-3 text-center transition-all duration-200 hover:bg-primary-50">
-                <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary-100 text-primary transition-all duration-200 group-hover:bg-primary group-hover:text-white group-hover:scale-105">
-                  <Icon size={22} />
-                </div>
-                <h3 className="mt-2 text-xs font-bold text-navy group-hover:text-primary">{category.title}</h3>
-                <p className="text-[10px] text-slate-400">{category.subtitle}</p>
+              <Link
+                key={`${category.title}-${index}`}
+                to={link}
+                className="shrink-0 rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-semibold text-navy transition hover:border-primary hover:bg-primary-50 hover:text-primary"
+              >
+                {category.title}
               </Link>
             );
           })}
@@ -379,6 +378,24 @@ function Action({ action }) {
 
 export function CtaSection({ props }) {
   const isDark = props.style === "navy_gradient";
+  const isSocialBar = props.style === "light";
+
+  if (isSocialBar) {
+    return (
+      <section className="border-y border-slate-200 bg-white py-5" data-reveal>
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 sm:px-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="font-display text-xl font-bold text-navy">{props.title}</h2>
+            {props.body && <p className="mt-1 text-sm text-slate-500">{props.body}</p>}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            {props.actions.map((action, index) => <Action key={`${action.url}-${index}`} action={action} />)}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6" data-reveal>
       <div className={`relative overflow-hidden rounded-2xl ${isDark ? "bg-gradient-to-r from-navy via-navy-light to-primary-900 text-white" : "bg-white text-navy"} p-6 shadow-xl sm:p-10`}>
