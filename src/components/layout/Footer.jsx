@@ -59,7 +59,7 @@ export default function Footer() {
               </span>
               <div>
                 <h3 className="text-base font-bold leading-none">Gantabyaa</h3>
-                <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-primary-300">Coochbehar Travel Â· Since {LEGACY_BUSINESS.established}</p>
+                <p className="mt-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-primary-300">A Unit of Coochbehar Travel</p>
               </div>
             </div>
             <p className="text-sm leading-6 text-white/70">
@@ -68,6 +68,7 @@ export default function Footer() {
             <div className="mt-5 border-t border-white/10 pt-5">
               <p className="text-xs font-bold uppercase tracking-wider text-primary-300">Coochbehar Travel</p>
               <CoochbeharTravelLogo compact className="mt-3" />
+              <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.15em] text-primary-300">Since {LEGACY_BUSINESS.established}</p>
               <p className="mt-2 text-xs leading-5 text-white/65">
                 A family-managed travel business with decades of experience planning domestic and international holidays. Trusted travel partner since {LEGACY_BUSINESS.established}.
               </p>
