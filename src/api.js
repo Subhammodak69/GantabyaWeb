@@ -172,7 +172,7 @@ export function saveTokens(x) {
 export async function refreshAccessToken() {
   if (!refreshPromise) {
     const refreshToken = storage.getItem(REFRESH_TOKEN);
-    if (!refreshToken && process.env.NODE_ENV === "development") {
+    if (!refreshToken) {
       return Promise.reject(new Error("AUTH_SESSION_MISSING"));
     }
     refreshPromise = fetch(`${BASE_API}/api/v1/sessions/refresh`, {

@@ -3,6 +3,7 @@ import {
   encodeReferralCode,
   isValidUUID,
   refreshAccessToken,
+  refreshSession,
 } from './api';
 
 describe('web API helpers', () => {
@@ -16,10 +17,10 @@ describe('web API helpers', () => {
     expect(decodeReferralToken(encodeReferralCode(code))).toBe(code);
   });
 
-  test('skips an anonymous session refresh in development', async () => {
+  test('skips an anonymous session refresh in production', async () => {
     const originalNodeEnv = process.env.NODE_ENV;
     const originalFetch = global.fetch;
-    process.env.NODE_ENV = 'development';
+    process.env.NODE_ENV = 'production';
     global.fetch = jest.fn();
     window.localStorage.clear();
 
@@ -28,6 +29,20 @@ describe('web API helpers', () => {
       expect(global.fetch).not.toHaveBeenCalled();
     } finally {
       process.env.NODE_ENV = originalNodeEnv;
+      global.fetch = originalFetch;
+      window.localStorage.clear();
+    }
+  });
+
+  test('anonymous bootstrap stays anonymous without a refresh request', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn();
+    window.localStorage.clear();
+
+    try {
+      await expect(refreshSession()).resolves.toBe(false);
+      expect(global.fetch).not.toHaveBeenCalled();
+    } finally {
       global.fetch = originalFetch;
       window.localStorage.clear();
     }
