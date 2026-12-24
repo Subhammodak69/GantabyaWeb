@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Seo from "../components/Seo";
 import { HOME_PAGE_SECTION_REGISTRY } from "../components/home-page/HomePageSections";
@@ -94,11 +94,46 @@ export default function HomePage() {
   const [searchParams] = useSearchParams();
   const previewToken = searchParams.get("preview") || "";
   const { config, isPreview } = useHomePageConfig(previewToken);
-  const pageConfig = config || seedConfig;
+  const [livePreviewConfig, setLivePreviewConfig] = useState(null);
+  const [previewFocusSectionId, setPreviewFocusSectionId] = useState("");
+  const pageConfig = livePreviewConfig || config || seedConfig;
   const revealRef = useScrollReveal(pageConfig);
   const theme = pageConfig.theme || seedConfig.theme;
   const seo = pageConfig.seo || seedConfig.seo;
   const sections = getVisibleHomePageSections(pageConfig);
+
+  useEffect(() => {
+    if (!previewToken) return undefined;
+    const handlePreviewUpdate = (event) => {
+      if (event.source !== window.parent) return;
+      if (event.data?.type !== "GANTABYAA_HOME_PREVIEW_UPDATE") return;
+      if (!event.data.config || typeof event.data.config !== "object") return;
+      setLivePreviewConfig(event.data.config);
+      setPreviewFocusSectionId(
+        typeof event.data.focusSectionId === "string"
+          ? event.data.focusSectionId
+          : "",
+      );
+    };
+    window.addEventListener("message", handlePreviewUpdate);
+    return () => window.removeEventListener("message", handlePreviewUpdate);
+  }, [previewToken]);
+
+  useEffect(() => {
+    if (!previewFocusSectionId) return;
+    const frame = window.requestAnimationFrame(() => {
+      const section = document.getElementById(`home-page-section-${previewFocusSectionId}`);
+      if (!section) return;
+      section.scrollIntoView({ behavior: "smooth", block: "center" });
+      section.style.outline = "3px solid #0ea5e9";
+      section.style.outlineOffset = "-3px";
+      window.setTimeout(() => {
+        section.style.outline = "";
+        section.style.outlineOffset = "";
+      }, 1400);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [livePreviewConfig, previewFocusSectionId]);
 
   return (
     <div
@@ -130,7 +165,12 @@ export default function HomePage() {
             ? "hidden md:block"
             : "";
         return (
-          <div key={section.id} className={deviceClass}>
+          <div
+            key={section.id}
+            id={`home-page-section-${section.id}`}
+            data-home-section-id={section.id}
+            className={deviceClass}
+          >
             {createElement(Component, { props: section.props })}
           </div>
         );
