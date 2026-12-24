@@ -8,6 +8,7 @@ import CustomSelect from "../components/CustomSelect";
 import { submitCustomEnquiry } from "../api";
 import CONTACTS from "../config/contacts.json";
 import BUSINESSES from "../config/businesses.json";
+import useHeroImages from "../homePage/useHeroImages";
 
 const primaryPhone = CONTACTS.phones[0];
 const primaryWhatsApp = CONTACTS.whatsapp[0];
@@ -45,6 +46,7 @@ const FAQS = [
 ];
 
 export default function ContactUsPage() {
+  const { heroImages } = useHeroImages();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -101,6 +103,15 @@ export default function ContactUsPage() {
       />
       {/* Hero Header */}
       <section className="relative overflow-hidden bg-navy px-4 pb-14 pt-10 text-white sm:px-6 lg:px-12">
+        {heroImages.contact && (
+          <img
+            src={heroImages.contact}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-dark/95 via-navy/85 to-primary-950/70" />
         <div className="relative z-10 mx-auto w-full max-w-7xl">
           <div className="max-w-3xl">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-300">
