@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { CategoryTabsSection, CtaSection, HeroSection } from "./HomePageSections";
 
 jest.mock("react-router-dom", () => ({
-  Link: ({ children, to }) => <a href={to}>{children}</a>,
+  Link: ({ children, to, ...props }) => <a href={to} {...props}>{children}</a>,
   useNavigate: () => jest.fn(),
 }), { virtual: true });
 
@@ -39,7 +39,7 @@ describe("HeroSection", () => {
 
 describe("sketch-inspired home page sections", () => {
   it("renders the popular category schedule pills", () => {
-    render(
+    const { container } = render(
       <CategoryTabsSection
         props={{
           title: "Popular Categories",
@@ -56,10 +56,12 @@ describe("sketch-inspired home page sections", () => {
     expect(screen.getByRole("link", { name: "Summer Schedule 27" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Winter Schedule 27" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Pujo Schedule 27" })).toBeTruthy();
+    expect(container.querySelector("[data-reveal]")).toBeTruthy();
+    expect(container.querySelectorAll(".home-page-category-pill")).toHaveLength(3);
   });
 
   it("renders the social bar actions", () => {
-    render(
+    const { container } = render(
       <CtaSection
         props={{
           title: "Follow Gantabyaa",
@@ -78,5 +80,6 @@ describe("sketch-inspired home page sections", () => {
     expect(screen.getByRole("link", { name: "WhatsApp" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Facebook" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Instagram" })).toBeTruthy();
+    expect(container.querySelector(".home-page-social-links")).toBeTruthy();
   });
 });

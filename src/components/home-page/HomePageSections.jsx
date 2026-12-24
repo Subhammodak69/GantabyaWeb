@@ -119,7 +119,7 @@ function PackageSection({ props, filters, emptyMessage }) {
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10" data-reveal>
       <SectionHeader eyebrow={props.eyebrow} title={props.title} subtitle={props.subtitle} link={viewAllLink} />
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="home-page-stagger-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: Math.min(props.itemCount, 4) }, (_, index) => (
             <div key={index} className="animate-pulse rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
               <div className="h-44 rounded-xl bg-slate-200" />
@@ -270,7 +270,7 @@ export function HeroSection({ props }) {
 
 export function CategoryTabsSection({ props }) {
   return (
-    <section className="border-y border-slate-200 bg-white py-5">
+    <section className="border-y border-slate-200 bg-white py-5" data-reveal>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <h2 className="font-display text-xl font-bold text-navy">{props.title || "Popular Categories"}</h2>
         <div className="mt-4 flex gap-3 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
@@ -280,7 +280,8 @@ export function CategoryTabsSection({ props }) {
               <Link
                 key={`${category.title}-${index}`}
                 to={link}
-                className="shrink-0 rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-semibold text-navy transition hover:border-primary hover:bg-primary-50 hover:text-primary"
+                className="home-page-category-pill shrink-0 rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-semibold text-navy transition hover:border-primary hover:bg-primary-50 hover:text-primary"
+                style={{ animationDelay: `${index * 90}ms` }}
               >
                 {category.title}
               </Link>
@@ -324,7 +325,7 @@ export function DestinationGridSection({ props }) {
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10" data-reveal>
       <SectionHeader eyebrow={props.eyebrow} title={props.title} subtitle={props.subtitle} link={internalLink(props.viewAllLink, "/destinations")} linkLabel="Browse All Destinations" />
       {loading ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="home-page-stagger-grid grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {Array.from({ length: props.itemCount }, (_, index) => <div key={index} className="aspect-[3/4] animate-pulse rounded-2xl bg-slate-200" />)}
         </div>
       ) : destinations.length === 0 ? (
@@ -388,7 +389,7 @@ export function CtaSection({ props }) {
             <h2 className="font-display text-xl font-bold text-navy">{props.title}</h2>
             {props.body && <p className="mt-1 text-sm text-slate-500">{props.body}</p>}
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="home-page-social-links flex flex-wrap gap-3">
             {props.actions.map((action, index) => <Action key={`${action.url}-${index}`} action={action} />)}
           </div>
         </div>
@@ -423,7 +424,7 @@ export function TestimonialsSection({ props }) {
           <h2 className="section-title">{props.title}</h2>
           {props.subtitle && <p className="mt-2 text-sm text-slate-500">{props.subtitle}</p>}
         </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="home-page-stagger-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {props.items.map((item, index) => (
             <div key={`${item.name}-${index}`} className="card p-6 flex flex-col justify-between">
               <div>
