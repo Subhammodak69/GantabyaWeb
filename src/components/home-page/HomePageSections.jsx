@@ -150,7 +150,6 @@ function PackageSection({ props, filters, emptyMessage }) {
 
 export function HeroSection({ props }) {
   const navigate = useNavigate();
-  const { packages: featuredPackages } = usePackages(undefined, { is_featured: "true", page_size: 4 });
   const [searchQuery, setSearchQuery] = useState("");
   const [tourTypeFilter, setTourTypeFilter] = useState("ALL");
   const [destinations, setDestinations] = useState([]);
@@ -178,7 +177,7 @@ export function HeroSection({ props }) {
     if (tourTypeFilter !== "ALL") params.set("type", tourTypeFilter);
     navigate(`/tours?${params.toString()}`);
   };
-  const image = featuredPackages[0]?.image || props.image;
+  const image = props.image;
   const heroImage = getResponsiveHeroImage(image);
   const titleStart = props.highlight ? props.heading.indexOf(props.highlight) : -1;
   const Icon = HERO_ICON;
@@ -188,17 +187,21 @@ export function HeroSection({ props }) {
     <section className="relative flex min-h-[560px] items-center justify-center overflow-hidden bg-navy-dark px-4 pb-14 pt-12 text-white sm:px-6 lg:min-h-[620px] lg:px-12">
       {image && (
         <img
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-40 brightness-75 transition-all duration-1000"
+          className="absolute inset-0 h-full w-full object-cover object-center brightness-75 transition-all duration-1000"
+          style={{ opacity: (props.imageOpacity ?? 55) / 100 }}
           src={heroImage.src}
           srcSet={heroImage.srcSet}
           sizes={heroImage.sizes}
-          alt={featuredPackages[0]?.title || "Himalayan mountain landscape"}
+          alt="Himalayan mountain landscape"
           loading="eager"
           fetchPriority="high"
           decoding="async"
         />
       )}
-      <div className={`absolute inset-0 ${darkOverlay ? "bg-gradient-to-r from-navy-dark/95 via-navy/80 to-primary-950/70" : "bg-gradient-to-r from-white/90 via-white/70 to-white/30"}`} />
+      <div
+        className={`absolute inset-0 ${darkOverlay ? "bg-gradient-to-r from-navy-dark/95 via-navy/80 to-primary-950/70" : "bg-gradient-to-r from-white/90 via-white/70 to-white/30"}`}
+        style={{ opacity: (props.overlayOpacity ?? 65) / 100 }}
+      />
       <div className={`relative z-10 mx-auto w-full max-w-5xl ${props.alignment === "center" ? "text-center" : "text-left"}`}>
         {props.eyebrow && (
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 backdrop-blur-md">
