@@ -491,7 +491,7 @@ export function ImageTextSection({ props }) {
             if (video) { video.pause(); video.currentTime = 0; }
           }}
         >
-          {props.image && <img className="absolute inset-0 h-full w-full object-cover transition-opacity duration-700 group-hover:opacity-0" src={props.image} alt={props.imageAlt} loading="lazy" />}
+          {props.image && <img className="absolute inset-0 h-full w-full object-contain transition-opacity duration-700 group-hover:opacity-0" src={props.image} alt={props.imageAlt} loading="lazy" />}
           {props.video && !videoFailed && (
             <video
               className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100"
