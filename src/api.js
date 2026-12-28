@@ -1039,3 +1039,7 @@ export async function fetchAccountPoints(page = 1, pageSize = 20) {
 export async function fetchPublicRanking(page = 1, pageSize = 10) {
   return request(`/api/v1/public/ranking?page=${page}&page_size=${pageSize}`);
 }
+
+export async function fetchPublicLeaderboardConfiguration() {
+  return request(`/api/v1/public/ranking/configuration`);
+}

@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Award, BarChart3, RefreshCw, TrendingUp, Users } from "lucide-react";
 import Seo from "../components/Seo";
-import { fetchAccountPoints, fetchPublicRanking } from "../api";
+import {
+  fetchAccountPoints,
+  fetchPublicLeaderboardConfiguration,
+  fetchPublicRanking,
+} from "../api";
 import { useTravel } from "../contexts/TravelContext";
 import useHeroImages from "../homePage/useHeroImages";
 
@@ -30,6 +34,7 @@ export default function LeaderboardPage() {
   const [locating, setLocating] = useState(false);
   const [myRank, setMyRank] = useState(null);
   const [error, setError] = useState("");
+  const [leaderboardConfig, setLeaderboardConfig] = useState(null);
 
   const loadRanking = useCallback(async ({ nextPage = 1, refresh = false } = {}) => {
     if (refresh) setRefreshing(true);
@@ -84,6 +89,11 @@ export default function LeaderboardPage() {
 
   useEffect(() => { loadRanking(); }, [loadRanking]);
   useEffect(() => {
+    fetchPublicLeaderboardConfiguration()
+      .then((configuration) => setLeaderboardConfig(configuration))
+      .catch(() => setLeaderboardConfig({ is_visible: true }));
+  }, []);
+  useEffect(() => {
     if (myRank === null || !customers.some((customer) => Number(customer.rank) === myRank)) return;
     document.getElementById(`leaderboard-rank-${myRank}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [myRank, customers]);
@@ -97,6 +107,23 @@ export default function LeaderboardPage() {
     : null;
   const chartEntries = customers.slice(0, 5);
   const chartMaxPoints = Math.max(0, ...chartEntries.map((customer) => Number(customer.point_balance) || 0));
+
+  if (leaderboardConfig && leaderboardConfig.is_visible === false) {
+    return (
+      <main className="min-h-screen bg-slate-50 pb-12">
+        <Seo title="Travelers Leaderboard | Gantabyaa" description="The Gantabyaa customer leaderboard is currently unavailable." path="/leaderboard" />
+        <section className="bg-navy px-4 py-12 text-center text-white">
+          <Award className="mx-auto text-amber-300" size={34} />
+          <h1 className="mt-3 text-3xl font-extrabold">Travelers leaderboard</h1>
+        </section>
+        <p className="mx-auto max-w-xl px-6 py-16 text-center text-sm font-semibold text-slate-500">
+          {leaderboardConfig.event_name
+            ? `${leaderboardConfig.event_name} is not currently available.`
+            : "The leaderboard is not available at this time."}
+        </p>
+      </main>
+    );
+  }
 
   return (
     <>
