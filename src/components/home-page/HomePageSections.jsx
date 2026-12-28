@@ -478,7 +478,7 @@ export function ImageTextSection({ props }) {
 
   return (
     <section className="border-t border-slate-200 bg-white" data-reveal>
-      <div className="mx-auto grid max-w-7xl lg:grid-cols-2">
+      <div className="mx-auto grid max-w-7xl lg:grid-cols-2 p-4">
         <div
           className="relative min-h-[300px] overflow-hidden group lg:min-h-[420px]"
           onMouseEnter={(event) => {
