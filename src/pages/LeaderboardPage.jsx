@@ -91,7 +91,7 @@ export default function LeaderboardPage() {
   useEffect(() => {
     fetchPublicLeaderboardConfiguration()
       .then((configuration) => setLeaderboardConfig(configuration))
-      .catch(() => setLeaderboardConfig({ is_visible: true }));
+      .catch(() => setLeaderboardConfig({ is_visible: false }));
   }, []);
   useEffect(() => {
     if (myRank === null || !customers.some((customer) => Number(customer.rank) === myRank)) return;
