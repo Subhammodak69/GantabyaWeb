@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Award, ArrowDownLeft, ArrowUpRight, Clock3, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 import Seo from "../components/Seo";
-import { fetchAccountPoints } from "../api";
+import { fetchAccountPoints, fetchPublicLeaderboardConfiguration } from "../api";
 
 const PAGE_SIZE = 20;
 
@@ -43,6 +43,13 @@ export default function PointsPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [leaderboardVisible, setLeaderboardVisible] = useState(false);
+
+  useEffect(() => {
+    fetchPublicLeaderboardConfiguration()
+      .then((configuration) => setLeaderboardVisible(configuration?.is_visible === true))
+      .catch(() => setLeaderboardVisible(false));
+  }, []);
 
   const loadPoints = useCallback(async ({ page = 1, refresh = false } = {}) => {
     if (refresh) setRefreshing(true);
@@ -88,9 +95,9 @@ export default function PointsPage() {
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Available points</p>
               <p className="mt-1 font-display text-4xl font-black text-navy">{account ? formatPoints(account.points_balance) : loading ? "Loading…" : "—"}</p>
-              {account && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700"><Award size={14} />Your rank · #{account.rank}</p>}
+              {leaderboardVisible && account && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700"><Award size={14} />Your rank · #{account.rank}</p>}
             </div>
-            <Link to="/leaderboard" className="inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-700"><Award size={17} />View public leaderboard</Link>
+            {leaderboardVisible && <Link to="/leaderboard" className="inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-700"><Award size={17} />View public leaderboard</Link>}
           </section>
 
           {error && <div role="alert" className="mt-5 flex items-center justify-between rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><span>{error}</span><button onClick={() => loadPoints()} className="font-bold underline">Retry</button></div>}

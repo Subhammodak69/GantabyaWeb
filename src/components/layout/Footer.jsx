@@ -3,6 +3,8 @@ import { Phone, Mail, MapPin, Camera, Video, MessageCircle } from "lucide-react"
 import CONTACTS from "../../config/contacts.json";
 import BUSINESSES from "../../config/businesses.json";
 import CoochbeharTravelLogo from "../CoochbeharTravelLogo";
+import { useEffect, useState } from "react";
+import { fetchPublicLeaderboardConfiguration } from "../../api";
 
 const primaryWhatsApp = CONTACTS.whatsapp[0];
 const GANTABYAA = BUSINESSES.gantabyaa;
@@ -46,6 +48,14 @@ function GantabyaaSocialLinks() {
 }
 
 export default function Footer() {
+  const [leaderboardVisible, setLeaderboardVisible] = useState(false);
+
+  useEffect(() => {
+    fetchPublicLeaderboardConfiguration()
+      .then((configuration) => setLeaderboardVisible(configuration?.is_visible === true))
+      .catch(() => setLeaderboardVisible(false));
+  }, []);
+
   return (
     <footer className="bg-navy text-white">
       {/* Main Footer Content */}
@@ -82,7 +92,7 @@ export default function Footer() {
           <div>
             <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">Quick Links</h4>
             <ul className="space-y-2.5">
-              {QUICK_LINKS.map(({ label, path }) => (
+              {QUICK_LINKS.filter(({ path }) => path !== "/leaderboard" || leaderboardVisible).map(({ label, path }) => (
                 <li key={path}>
                   <Link to={path} className="text-sm text-white/65 transition hover:text-primary-300 hover:translate-x-1 inline-block">
                     {label}

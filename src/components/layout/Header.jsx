@@ -7,6 +7,7 @@ import {
   Search, Globe, LogOut, WalletCards
 } from "lucide-react";
 import CONTACTS from "../../config/contacts.json";
+import { fetchPublicLeaderboardConfiguration } from "../../api";
 
 const primaryPhone = CONTACTS.phones[0];
 const primaryWhatsApp = CONTACTS.whatsapp[0];
@@ -45,12 +46,19 @@ export default function Header() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [leaderboardVisible, setLeaderboardVisible] = useState(false);
   const profileImage = user?.profile_image || user?.profile_picture || user?.profileImage || user?.profile_pic || user?.avatar || user?.photoURL || user?.picture || user?.image || user?.image_url;
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    fetchPublicLeaderboardConfiguration()
+      .then((configuration) => setLeaderboardVisible(configuration?.is_visible === true))
+      .catch(() => setLeaderboardVisible(false));
   }, []);
 
   useEffect(() => {
@@ -137,7 +145,7 @@ export default function Header() {
 
           {/* Center: Nav Links (Desktop) */}
           <nav className="hidden items-center gap-1 lg:flex" role="navigation">
-            {NAV_LINKS.map(({ label, path }) => (
+            {NAV_LINKS.filter(({ path }) => path !== "/leaderboard" || leaderboardVisible).map(({ label, path }) => (
               <Link
                 key={path}
                 to={path}
@@ -242,7 +250,7 @@ export default function Header() {
                 </button>
               </div>
               <nav className="p-3">
-                {NAV_LINKS.map(({ label, path }) => (
+                {NAV_LINKS.filter(({ path }) => path !== "/leaderboard" || leaderboardVisible).map(({ label, path }) => (
                   <Link
                     key={path}
                     to={path}
