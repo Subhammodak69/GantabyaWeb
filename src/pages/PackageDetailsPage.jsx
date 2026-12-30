@@ -41,18 +41,6 @@ function formatMetaDescription(value) {
   return `${description.slice(0, wordEnd > 0 ? wordEnd : maxLength - 3).trimEnd()}...`;
 }
 
-function formatPricingBasis(basis = "Per person", occupancy = "Twin sharing") {
-  const normalizedBasis = String(basis || "Per person").trim();
-  const occupancyText = String(occupancy || "Twin sharing").trim();
-  const normalizedOccupancy = occupancyText.toLowerCase().replace(/\s+/g, "-");
-  if (normalizedBasis.toLowerCase() === "per person") {
-    return `Per person on a ${normalizedOccupancy} basis`;
-  }
-  return normalizedOccupancy
-    ? `${normalizedBasis} (${occupancyText})`
-    : normalizedBasis;
-}
-
 function normalizePersonPricing(value = []) {
   if (!Array.isArray(value)) return [];
   const unique = new Map();
@@ -275,11 +263,15 @@ export default function PackageDetailsPage() {
   }
 
   const active = variant || pack.seasons?.[selected] || {};
-  const activeSellingPrice = active.selling_price ?? active.starting_price ?? active.price ?? pack.price;
-  const activePriceLabel = formatPrice(activeSellingPrice, active.currency || pack.currency);
-  const activeListPriceLabel = formatPrice(active.list_price, active.currency || pack.currency);
-  const pricingBasisText = formatPricingBasis(active.pricing_basis, active.occupancy_type);
   const personPricing = normalizePersonPricing(active.person_pricing);
+  const startingPersonPrice = personPricing.find((row) => Number(row.selling_price) > 0);
+  const activeSellingPrice = startingPersonPrice?.selling_price
+    ?? active.selling_price
+    ?? active.starting_price
+    ?? active.price
+    ?? pack.price;
+  const activePriceLabel = formatPrice(activeSellingPrice, active.currency || pack.currency);
+  const activeListPriceLabel = formatPrice(startingPersonPrice?.list_price || active.list_price, active.currency || pack.currency);
   const pricingExclusionsText = concisePricingExclusions(active.exclusions || [])
     || (active.exclusions?.length ? `Price exclusions: ${active.exclusions.join(" · ")}` : "");
   const today = new Date();
@@ -289,7 +281,7 @@ export default function PackageDetailsPage() {
     .sort((left, right) => String(left.departure_date || left.date).localeCompare(String(right.departure_date || right.date)));
   const showActiveDiscount = activePriceLabel
     && activeListPriceLabel
-    && Number(active.list_price) > Number(activeSellingPrice);
+    && Number(startingPersonPrice?.list_price || active.list_price) > Number(activeSellingPrice);
   const seoTitle = packageSeoTitle(pack);
   const seoDescriptionSource = pack.seo_description?.trim()
     || pack.description
@@ -306,7 +298,7 @@ export default function PackageDetailsPage() {
       url: `https://gantabyaa.com/${encodeURIComponent(pack.slug || id)}/`,
       priceCurrency: active.currency || pack.currency || "INR",
       price,
-      description: `${pricingBasisText}${concisePricingExclusions(active.exclusions || []) ? `. ${concisePricingExclusions(active.exclusions || [])}` : ""}`,
+      description: `People-based package pricing${concisePricingExclusions(active.exclusions || []) ? `. ${concisePricingExclusions(active.exclusions || [])}` : ""}`,
       ...(nextDeparture ? { validFrom: nextDeparture.departure_date || nextDeparture.date } : {}),
       ...(hasSeatData ? {
         availability: anySeatsAvailable
@@ -547,9 +539,6 @@ export default function PackageDetailsPage() {
               <span className="text-sm font-medium text-white/60 line-through">{activeListPriceLabel}</span>
             )}
           </div>
-          <p className="mt-1 text-xs font-medium text-white/75">
-            {pricingBasisText}.
-          </p>
           {pricingExclusionsText && (
             <p className="mt-1 max-w-3xl text-xs leading-5 text-white/75">
               {pricingExclusionsText}
@@ -727,7 +716,7 @@ export default function PackageDetailsPage() {
                       {formatPrice(option.list_price, option.currency || "INR")}
                     </span>
                   )}
-                  <span className="text-[10px] text-slate-400">per person</span>
+                  <span className="text-[10px] text-slate-400">traveler pricing</span>
                 </div>
               </button>
             ))}

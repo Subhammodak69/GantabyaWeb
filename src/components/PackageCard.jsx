@@ -153,7 +153,7 @@ export default function PackageCard({ pack, index }) {
           {/* Enquiry CTA */}
           <div className="mt-3.5 flex items-end justify-between gap-2 border-t border-slate-100 pt-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Price per person</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Starting package price</p>
               <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
                 <span className="text-base font-extrabold text-navy">
                   {priceLabel || "Price on request"}
