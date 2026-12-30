@@ -23,6 +23,24 @@ function formatPrice(value, currency = "INR") {
   }).format(amount);
 }
 
+function packageSeoTitle(pack) {
+  const title = String(pack.seo_title || pack.title || "").trim();
+  const withType = /\btour\s+packages?\b|\btours?\b/i.test(title) ? title : `${title} Tour Package`;
+  return /\bGantabyaa\s*$/i.test(withType) ? withType : `${withType} | Gantabyaa`;
+}
+
+function formatMetaDescription(value) {
+  const description = String(value || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const maxLength = 300;
+  if (description.length <= maxLength) return description;
+
+  const sentenceEnd = description.slice(0, maxLength).lastIndexOf(". ");
+  if (sentenceEnd >= 100) return description.slice(0, sentenceEnd + 1);
+
+  const wordEnd = description.lastIndexOf(" ", maxLength - 3);
+  return `${description.slice(0, wordEnd > 0 ? wordEnd : maxLength - 3).trimEnd()}...`;
+}
+
 function formatPricingBasis(basis = "Per person", occupancy = "Twin sharing") {
   const normalizedBasis = String(basis || "Per person").trim();
   const occupancyText = String(occupancy || "Twin sharing").trim();
@@ -253,9 +271,11 @@ export default function PackageDetailsPage() {
   const showActiveDiscount = activePriceLabel
     && activeListPriceLabel
     && Number(active.list_price) > Number(activeSellingPrice);
-  const seoTitle = pack.seo_title?.trim() || `${pack.title} Tour Package | Gantabyaa`;
-  const seoDescription = pack.seo_description?.trim()
-    || `${pack.description || `${pack.title} ${pack.type === "DOMESTIC" ? "domestic" : "international"} tour package from Gantabyaa.`} ${pack.destination ? `Explore ${pack.destination} with Gantabyaa.` : ""}`.trim().slice(0, 320);
+  const seoTitle = packageSeoTitle(pack);
+  const seoDescriptionSource = pack.seo_description?.trim()
+    || pack.description
+    || `${pack.title} tour package${pack.destination ? ` in ${pack.destination}` : ""}. Explore package details, pricing and upcoming departures with Gantabyaa.`;
+  const seoDescription = formatMetaDescription(seoDescriptionSource);
   const packageSchema = (() => {
     const price = Number(activeSellingPrice);
     const nextDeparture = upcomingDepartures[0];

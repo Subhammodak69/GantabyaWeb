@@ -108,6 +108,9 @@ Apply the backend Alembic migrations before deploying so editable SEO fields,
 brochures, FAQs, memories and slug redirects are available.
 When a package's SEO description is blank, its package description is used as
 the fallback; enter a custom description in the admin panel to override it.
+Generated titles avoid repeating "Tour Package"; search snippets end at a
+sentence or word boundary while the full description remains in crawlable
+package content.
 
 After deploying, use Google Search Console's URL Inspection live test on a
 package URL and confirm its rendered HTML contains the package title,

@@ -41,11 +41,29 @@ function concisePricingExclusions(exclusions = []) {
 
 function packageDescription(pkg) {
   const manualDescription = plainText(pkg.seo_description);
-  if (manualDescription) return manualDescription.slice(0, 500);
+  if (manualDescription) return manualDescription;
   const description = plainText(pkg.description);
-  if (description) return description.slice(0, 320);
+  if (description) return description;
   const destination = plainText(pkg.destination);
   return `${pkg.title} tour package${destination ? ` in ${destination}` : ""}. Explore package details, pricing and upcoming departures with Gantabyaa.`;
+}
+
+function packageTitle(pkg) {
+  const title = plainText(pkg.seo_title) || plainText(pkg.title);
+  const withType = /\btour\s+packages?\b|\btours?\b/i.test(title) ? title : `${title} Tour Package`;
+  return /\bGantabyaa\s*$/i.test(withType) ? withType : `${withType} | Gantabyaa`;
+}
+
+function metaDescription(value) {
+  const description = plainText(value);
+  const maxLength = 300;
+  if (description.length <= maxLength) return description;
+
+  const sentenceEnd = description.slice(0, maxLength).lastIndexOf(". ");
+  if (sentenceEnd >= 100) return description.slice(0, sentenceEnd + 1);
+
+  const wordEnd = description.lastIndexOf(" ", maxLength - 3);
+  return `${description.slice(0, wordEnd > 0 ? wordEnd : maxLength - 3).trimEnd()}...`;
 }
 
 function replaceMeta(html, attribute, name, content) {
@@ -249,21 +267,22 @@ async function fetchPackageData(slug, publishedPackages = null) {
 }
 
 function renderPackageHtml(shell, pkg, variant, details, slug) {
-  const title = plainText(pkg.seo_title) || `${plainText(pkg.title)} Tour Package | Gantabyaa`;
+  const title = packageTitle(pkg);
   const description = packageDescription(pkg);
+  const descriptionSnippet = metaDescription(description);
   const canonical = `${SITE_URL}/${encodeURIComponent(slug)}/`;
   const image = variant.banner?.image || DEFAULT_IMAGE;
   const imageAlt = variant.banner?.image_alt || pkg.title;
   const departures = upcomingDepartures(details.departure_dates || variant.departure_dates);
   let html = shell.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
-  html = replaceMeta(html, "name", "description", description);
+  html = replaceMeta(html, "name", "description", descriptionSnippet);
   html = replaceMeta(html, "property", "og:title", title);
-  html = replaceMeta(html, "property", "og:description", description);
+  html = replaceMeta(html, "property", "og:description", descriptionSnippet);
   html = replaceMeta(html, "property", "og:url", canonical);
   html = replaceMeta(html, "property", "og:image", image);
   html = replaceMeta(html, "property", "og:image:alt", imageAlt);
   html = replaceMeta(html, "name", "twitter:title", title);
-  html = replaceMeta(html, "name", "twitter:description", description);
+  html = replaceMeta(html, "name", "twitter:description", descriptionSnippet);
   html = replaceMeta(html, "name", "twitter:image", image);
   html = replaceMeta(html, "name", "twitter:image:alt", imageAlt);
   html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${escapeHtml(canonical)}" />`);
@@ -352,3 +371,6 @@ module.exports = async function packageSeoHandler(request, response) {
 module.exports.fetchPublishedPackages = fetchPublishedPackages;
 module.exports.fetchPackageData = fetchPackageData;
 module.exports.renderPackageHtml = renderPackageHtml;
+module.exports.packageTitle = packageTitle;
+module.exports.packageDescription = packageDescription;
+module.exports.metaDescription = metaDescription;
