@@ -253,7 +253,7 @@ export function HeroSection({ props }) {
                 {!loadingDestinations && destinations.slice(0, 5).map((destination) => (
                   <Link
                     key={destination.id || destination.slug || destination.name}
-                    to={`/destinations/${encodeURIComponent(destination.slug || destination.id)}`}
+                    to={`/destinations/${encodeURIComponent(destination.slug || destination.id)}/`}
                     className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:bg-primary-50 hover:text-primary"
                   >
                     {destination.name}
@@ -336,7 +336,7 @@ export function DestinationGridSection({ props }) {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {destinations.slice(0, props.itemCount).map((destination) => {
             const image = destination.image_url || "";
-            const link = `/destinations/${encodeURIComponent(destination.slug || destination.id)}`;
+            const link = `/destinations/${encodeURIComponent(destination.slug || destination.id)}/`;
             const tag = destination.is_featured ? "Featured" : destination.is_domestic ? "India" : destination.country || "International";
             return (
               <Link key={destination.id || destination.slug || destination.name} to={link} className="group relative aspect-[3/4] overflow-hidden rounded-2xl shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">

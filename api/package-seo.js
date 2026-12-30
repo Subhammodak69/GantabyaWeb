@@ -251,7 +251,7 @@ async function fetchPackageData(slug, publishedPackages = null) {
 function renderPackageHtml(shell, pkg, variant, details, slug) {
   const title = plainText(pkg.seo_title) || `${plainText(pkg.title)} Tour Package | Gantabyaa`;
   const description = packageDescription(pkg);
-  const canonical = `${SITE_URL}/${encodeURIComponent(slug)}`;
+  const canonical = `${SITE_URL}/${encodeURIComponent(slug)}/`;
   const image = variant.banner?.image || DEFAULT_IMAGE;
   const imageAlt = variant.banner?.image_alt || pkg.title;
   const departures = upcomingDepartures(details.departure_dates || variant.departure_dates);
@@ -314,7 +314,7 @@ module.exports = async function packageSeoHandler(request, response) {
     const redirect = await fetchJson(`${API_URL}/api/v1/tour-packages/slug-redirect/${encodedSlug}`);
     if (redirect.status === 200 && redirect.data?.slug && redirect.data.slug !== slug) {
       response.statusCode = 301;
-      response.setHeader("Location", `${SITE_URL}/${encodeURIComponent(redirect.data.slug)}`);
+      response.setHeader("Location", `${SITE_URL}/${encodeURIComponent(redirect.data.slug)}/`);
       response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       response.end();
       return;

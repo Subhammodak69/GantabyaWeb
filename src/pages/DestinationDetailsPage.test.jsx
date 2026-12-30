@@ -38,7 +38,7 @@ describe("DestinationDetailsPage SEO", () => {
       const graph = JSON.parse(schema.textContent)["@graph"];
       expect(graph.find((item) => item["@type"] === "TouristDestination")).toMatchObject({
         name: "Kashmir",
-        url: "https://gantabyaa.com/destinations/kashmir%20%26%20ladakh",
+        url: "https://gantabyaa.com/destinations/kashmir%20%26%20ladakh/",
       });
       expect(graph.find((item) => item["@type"] === "BreadcrumbList").itemListElement).toHaveLength(3);
     });

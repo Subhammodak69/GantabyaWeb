@@ -32,7 +32,7 @@ function validatePackageHtml(html, pkg) {
   ));
   if (!hasProduct) throw new Error(`${pkg.slug} is missing package-specific Product structured data.`);
 
-  const canonical = `https://gantabyaa.com/${encodeURIComponent(pkg.slug)}`;
+  const canonical = `https://gantabyaa.com/${encodeURIComponent(pkg.slug)}/`;
   if (!html.includes(`<link rel="canonical" href="${canonical}" />`)) {
     throw new Error(`${pkg.slug} is missing its package-specific canonical URL.`);
   }

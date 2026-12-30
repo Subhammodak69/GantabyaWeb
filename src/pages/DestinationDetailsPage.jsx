@@ -6,7 +6,7 @@ import PackageCard from "../components/PackageCard";
 import { fetchAllDestinations, fetchPackages } from "../api";
 
 function destinationPath(destination) {
-  return `/destinations/${encodeURIComponent(destination.slug || destination.id)}`;
+  return `/destinations/${encodeURIComponent(destination.slug || destination.id)}/`;
 }
 
 export default function DestinationDetailsPage() {

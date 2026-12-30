@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { fetchPublishedDestinations } = require("../api/destination-seo");
 
 const SITE_URL = "https://gantabyaa.com";
 const API_URL = "https://api.gantabyaa.in";
@@ -32,7 +33,7 @@ function normalisePackage(item) {
 
   const updatedAt = item.updated_at || item.modified_at || item.updatedAt;
   return {
-    path: `/${encodeURIComponent(String(slug))}`,
+    path: `/${encodeURIComponent(String(slug))}/`,
     changefreq: "weekly",
     priority: "0.8",
     ...(updatedAt ? { lastmod: new Date(updatedAt).toISOString().slice(0, 10) } : {}),
@@ -45,7 +46,7 @@ function normaliseDestination(item) {
 
   const updatedAt = item.updated_at || item.modified_at || item.updatedAt;
   return {
-    path: `/destinations/${encodeURIComponent(String(slug))}`,
+    path: `/destinations/${encodeURIComponent(String(slug))}/`,
     changefreq: "monthly",
     priority: "0.7",
     ...(updatedAt ? { lastmod: new Date(updatedAt).toISOString().slice(0, 10) } : {}),
@@ -83,33 +84,6 @@ async function fetchPackages() {
   return packages.map(normalisePackage).filter(Boolean);
 }
 
-async function fetchDestinations() {
-  const destinations = [];
-  let page = 1;
-  const pageSize = 100;
-
-  while (true) {
-    const response = await fetch(
-      `${API_URL}/api/v1/destinations?page=${page}&page_size=${pageSize}`,
-      { headers: { Accept: "application/json" } }
-    );
-    if (!response.ok) throw new Error(`Destination API returned ${response.status}`);
-
-    const body = await response.json();
-    const items = body?.data;
-    if (!Array.isArray(items)) throw new Error("Destination API returned an invalid response.");
-    destinations.push(...items);
-
-    const pagination = body?.pagination || {};
-    const totalPages = Number(pagination.total_pages || 0);
-    if (!items.length || pagination.has_next === false || (totalPages && page >= totalPages)) break;
-    if (pagination.has_next !== true && items.length < pageSize) break;
-    page += 1;
-  }
-
-  return destinations.map(normaliseDestination).filter(Boolean);
-}
-
 function renderSitemap(routes) {
   const entries = routes.map((route) => {
     const lastmod = route.lastmod ? `\n    <lastmod>${escapeXml(route.lastmod)}</lastmod>` : "";
@@ -132,7 +106,8 @@ async function main() {
   }
 
   try {
-    const destinationRoutes = await fetchDestinations();
+    const destinations = await fetchPublishedDestinations();
+    const destinationRoutes = destinations.map(normaliseDestination).filter(Boolean);
     routes = routes.concat(destinationRoutes);
     console.log(`Sitemap: added ${destinationRoutes.length} destination page(s).`);
   } catch (error) {
@@ -152,4 +127,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { fetchDestinations, normaliseDestination, renderSitemap };
+module.exports = { normaliseDestination, normalisePackage, renderSitemap };

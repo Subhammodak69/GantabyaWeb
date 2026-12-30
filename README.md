@@ -87,17 +87,18 @@ repository; the backend seed parity test verifies this.
 
 ### Package SEO and slug redirects
 
-`npm run build` prerenders every published package into
-`build/<package-slug>/index.html`, including package-specific metadata,
-canonical URLs, structured data and crawlable content. The build reads
-published package, seasonal-variant and departure data from the public API,
-and validates each generated page's JSON-LD before deployment. The current VPS
-deployment serves these static files; its web root must point to `build` and
-serve directory index files.
+`npm run build` prerenders every published package and destination into
+`build/<slug>/index.html` and `build/destinations/<slug>/index.html`,
+including route-specific metadata, canonical URLs, structured data and
+crawlable content. The build reads published data from the public API and
+validates the generated JSON-LD before deployment. The current VPS deployment
+serves these static files; its web root must point to `build` and serve
+directory index files.
 
 The build also includes published destinations in `public/sitemap.xml`.
 Destination detail pages publish `TouristDestination` and breadcrumb structured
-data alongside their canonical metadata.
+data alongside their canonical metadata. Detail-page links, sitemap entries and
+canonical URLs use trailing slashes to match the deployed static directory URLs.
 
 The same renderer is exposed through `api/package-seo.js` for Vercel
 deployments. It also returns HTTP 301 redirects for historical slugs recorded

@@ -11,6 +11,10 @@
   "routes": [
     { "handle": "filesystem" },
     {
+      "src": "^/destinations/([^/]+)/?$",
+      "dest": "/api/destination-seo?slug=$1"
+    },
+    {
       "src": "^/(tours|destinations|custom-tour-enquiry|contact|about|coochbehar-travel|privacy-policy|terms-of-service|cancellation-refund-policy|leaderboard|profile|account-deletion|account-data-deletion|my-enquiries|my-trips|documents|bills-invoices|wallet|points|wishlist|referrals|login|signup|invite)/?$",
       "dest": "/index.html"
     },

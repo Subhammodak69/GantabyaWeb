@@ -264,7 +264,7 @@ export default function PackageDetailsPage() {
     const anySeatsAvailable = upcomingDepartures.some((departure) => Number(departure.available_seats) > 0);
     const offer = Number.isFinite(price) && price > 0 ? {
       "@type": "Offer",
-      url: `https://gantabyaa.com/${encodeURIComponent(pack.slug || id)}`,
+      url: `https://gantabyaa.com/${encodeURIComponent(pack.slug || id)}/`,
       priceCurrency: active.currency || pack.currency || "INR",
       price,
       description: `${pricingBasisText}${concisePricingExclusions(active.exclusions || []) ? `. ${concisePricingExclusions(active.exclusions || [])}` : ""}`,
@@ -305,7 +305,7 @@ export default function PackageDetailsPage() {
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: "https://gantabyaa.com/" },
             { "@type": "ListItem", position: 2, name: "Holidays", item: "https://gantabyaa.com/tours" },
-            { "@type": "ListItem", position: 3, name: pack.title, item: `https://gantabyaa.com/${encodeURIComponent(pack.slug || id)}` },
+            { "@type": "ListItem", position: 3, name: pack.title, item: `https://gantabyaa.com/${encodeURIComponent(pack.slug || id)}/` },
           ],
         },
         ...(questions.length ? [{
@@ -429,7 +429,7 @@ export default function PackageDetailsPage() {
       <Seo
         title={seoTitle}
         description={seoDescription}
-        path={`/${encodeURIComponent(pack.slug || id)}`}
+        path={`/${encodeURIComponent(pack.slug || id)}/`}
         image={pack.image || pack.cover_image || "https://gantabyaa.com/gantabyaa_og.png"}
         imageAlt={pack.image_alt || pack.title}
         robots="index,follow"
