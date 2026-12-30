@@ -23,6 +23,30 @@ function formatPrice(value, currency = "INR") {
   }).format(amount);
 }
 
+function formatPricingBasis(basis = "Per person", occupancy = "Twin sharing") {
+  const normalizedBasis = String(basis || "Per person").trim();
+  const occupancyText = String(occupancy || "Twin sharing").trim();
+  const normalizedOccupancy = occupancyText.toLowerCase().replace(/\s+/g, "-");
+  if (normalizedBasis.toLowerCase() === "per person") {
+    return `Per person on a ${normalizedOccupancy} basis`;
+  }
+  return normalizedOccupancy
+    ? `${normalizedBasis} (${occupancyText})`
+    : normalizedBasis;
+}
+
+function concisePricingExclusions(exclusions = []) {
+  const source = (Array.isArray(exclusions) ? exclusions : []).filter(Boolean).join(" ").toLowerCase();
+  const isLandPackage = /\bland package\b|\bland tour programm?e\b/.test(source);
+  const excludesRailFare = /\b(?:train|railway|rail)\s+fare\b/.test(source);
+  const excludesAirFare = /\bair\s?fare\b/.test(source);
+  const excludesGst = /\bgst\b/.test(source);
+
+  return isLandPackage && excludesRailFare && excludesAirFare && excludesGst
+    ? "Land package only. Train fare, airfare and GST extra."
+    : "";
+}
+
 function formatDepartureDate(value) {
   if (!value) return "";
   const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
@@ -218,6 +242,9 @@ export default function PackageDetailsPage() {
   const activeSellingPrice = active.selling_price ?? active.starting_price ?? active.price ?? pack.price;
   const activePriceLabel = formatPrice(activeSellingPrice, active.currency || pack.currency);
   const activeListPriceLabel = formatPrice(active.list_price, active.currency || pack.currency);
+  const pricingBasisText = formatPricingBasis(active.pricing_basis, active.occupancy_type);
+  const pricingExclusionsText = concisePricingExclusions(active.exclusions || [])
+    || (active.exclusions?.length ? `Price exclusions: ${active.exclusions.join(" · ")}` : "");
   const today = new Date();
   const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const upcomingDepartures = (active.dates || [])
@@ -240,7 +267,7 @@ export default function PackageDetailsPage() {
       url: `https://gantabyaa.com/${encodeURIComponent(pack.slug || id)}`,
       priceCurrency: active.currency || pack.currency || "INR",
       price,
-      description: `${active.pricing_basis || "Per person"}${active.occupancy_type ? `, ${active.occupancy_type}` : ""}`,
+      description: `${pricingBasisText}${concisePricingExclusions(active.exclusions || []) ? `. ${concisePricingExclusions(active.exclusions || [])}` : ""}`,
       ...(nextDeparture ? { validFrom: nextDeparture.departure_date || nextDeparture.date } : {}),
       ...(hasSeatData ? {
         availability: anySeatsAvailable
@@ -473,7 +500,7 @@ export default function PackageDetailsPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/70">{active.pricing_basis || "Per person"}</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/70">Recommended price</span>
             <span className="font-display text-xl font-extrabold text-white">
               {activePriceLabel || "Price on request"}
             </span>
@@ -482,11 +509,11 @@ export default function PackageDetailsPage() {
             )}
           </div>
           <p className="mt-1 text-xs font-medium text-white/75">
-            Occupancy: {active.occupancy_type || "Twin sharing"}
+            {pricingBasisText}.
           </p>
-          {active.exclusions?.length > 0 && (
+          {pricingExclusionsText && (
             <p className="mt-1 max-w-3xl text-xs leading-5 text-white/75">
-              Price exclusions: {active.exclusions.join(" · ")}
+              {pricingExclusionsText}
             </p>
           )}
 

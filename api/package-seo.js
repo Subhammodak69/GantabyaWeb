@@ -1,4 +1,4 @@
-const API_URL = process.env.API_BASE_URL || "https://api.gantabyaa.in";
+const API_URL = (process.env.API_BASE_URL || "https://api.gantabyaa.in").replace(/\/+$/, "");
 const SITE_URL = "https://gantabyaa.com";
 const DEFAULT_IMAGE = `${SITE_URL}/gantabyaa_og.png`;
 
@@ -13,6 +13,30 @@ function escapeHtml(value) {
 
 function plainText(value) {
   return String(value || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function formatPricingBasis(basis = "Per person", occupancy = "Twin sharing") {
+  const normalizedBasis = String(basis || "Per person").trim();
+  const occupancyText = String(occupancy || "Twin sharing").trim();
+  const normalizedOccupancy = occupancyText.toLowerCase().replace(/\s+/g, "-");
+  if (normalizedBasis.toLowerCase() === "per person") {
+    return `Per person on a ${normalizedOccupancy} basis`;
+  }
+  return normalizedOccupancy
+    ? `${normalizedBasis} (${occupancyText})`
+    : normalizedBasis;
+}
+
+function concisePricingExclusions(exclusions = []) {
+  const source = (Array.isArray(exclusions) ? exclusions : []).filter(Boolean).join(" ").toLowerCase();
+  const isLandPackage = /\bland package\b|\bland tour programm?e\b/.test(source);
+  const excludesRailFare = /\b(?:train|railway|rail)\s+fare\b/.test(source);
+  const excludesAirFare = /\bair\s?fare\b/.test(source);
+  const excludesGst = /\bgst\b/.test(source);
+
+  return isLandPackage && excludesRailFare && excludesAirFare && excludesGst
+    ? "Land package only. Train fare, airfare and GST extra."
+    : "";
 }
 
 function packageDescription(pkg) {
@@ -44,12 +68,13 @@ function packageSchema(pkg, variant, details, departures, description, canonical
   const nextDeparture = departures[0];
   const hasSeatData = departures.length > 0 && departures.every((item) => item.available_seats != null);
   const anySeatsAvailable = departures.some((item) => Number(item.available_seats) > 0);
+  const exclusionSummary = concisePricingExclusions(details.exclusions || []);
   const offer = Number.isFinite(price) && price > 0 ? {
     "@type": "Offer",
     url: canonical,
     priceCurrency: variant.currency || "INR",
     price,
-    description: `${variant.pricing_basis || "Per person"}${variant.occupancy_type ? `, ${variant.occupancy_type}` : ""}`,
+    description: `${formatPricingBasis(variant.pricing_basis, variant.occupancy_type)}${exclusionSummary ? `. ${exclusionSummary}` : ""}`,
     ...(nextDeparture ? { validFrom: nextDeparture.departure_date || nextDeparture.date } : {}),
     ...(hasSeatData ? {
       availability: anySeatsAvailable
@@ -109,6 +134,9 @@ function renderPackageContent(pkg, variant, details, departures, description) {
     ? new Intl.NumberFormat("en-IN", { style: "currency", currency: variant.currency || "INR", maximumFractionDigits: 0 }).format(price)
     : "Price on request";
   const exclusions = Array.isArray(details.exclusions) ? details.exclusions : [];
+  const pricingBasis = formatPricingBasis(variant.pricing_basis, variant.occupancy_type);
+  const pricingExclusions = concisePricingExclusions(exclusions)
+    || (exclusions.length ? `Price exclusions: ${exclusions.join(" · ")}` : "");
   const memories = Array.isArray(details.travel_memories) ? details.travel_memories : [];
   const faqs = Array.isArray(details.faqs) ? details.faqs : [];
   const image = variant.banner?.image || DEFAULT_IMAGE;
@@ -135,8 +163,8 @@ function renderPackageContent(pkg, variant, details, departures, description) {
       <h1>${escapeHtml(pkg.title)}</h1>
       ${pkg.destination ? `<p>${escapeHtml(pkg.destination)}</p>` : ""}
       <p>${escapeHtml(description)}</p>
-      <section><h2>Package price</h2><p>${escapeHtml(priceText)} / ${escapeHtml(variant.pricing_basis || "Per person")}</p><p>Occupancy: ${escapeHtml(variant.occupancy_type || "Twin sharing")}</p>
-        ${exclusions.length ? `<p>Price exclusions: ${exclusions.map(escapeHtml).join(" · ")}</p>` : ""}
+      <section><h2>Recommended price</h2><p>${escapeHtml(priceText)}</p><p>${escapeHtml(pricingBasis)}.</p>
+        ${pricingExclusions ? `<p>${escapeHtml(pricingExclusions)}</p>` : ""}
       </section>
       <section><h2>Upcoming departures and seat availability</h2>${departureMarkup}</section>
       ${details.brochure_url ? `<p><a href="${escapeHtml(details.brochure_url)}">Download PDF brochure</a></p>` : ""}
@@ -151,7 +179,73 @@ async function fetchJson(url) {
   if (response.status === 404) return { status: 404, data: null };
   if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
   const payload = await response.json();
-  return { status: response.status, data: payload?.data ?? payload };
+  const data = payload?.data ?? payload;
+  return {
+    status: response.status,
+    data,
+    pagination: payload?.pagination ?? data?.pagination ?? {},
+  };
+}
+
+async function fetchPublishedPackages() {
+  const packages = [];
+  const pageSize = 100;
+
+  for (let page = 1; page <= 1000; page += 1) {
+    const response = await fetchJson(
+      `${API_URL}/api/v1/tour-packages?page=${page}&page_size=${pageSize}&sort_by=created_at&sort_order=desc`
+    );
+    const data = response.data;
+    const items = Array.isArray(data) ? data : data?.items || data?.results || data?.packages;
+    if (!Array.isArray(items)) throw new Error("The tour package list API returned an invalid response.");
+    packages.push(...items);
+
+    const pagination = response.pagination;
+    const totalPages = Number(pagination.total_pages || 0);
+    if (!items.length || pagination.has_next === false || (totalPages && page >= totalPages)) {
+      return packages;
+    }
+    if (pagination.has_next !== true && items.length < pageSize) return packages;
+  }
+
+  throw new Error("The tour package list API exceeded the pagination safety limit.");
+}
+
+async function fetchPackageData(slug, publishedPackages = null) {
+  const packages = publishedPackages || await fetchPublishedPackages();
+  const packageSummary = packages.find((item) => String(item.slug) === String(slug));
+  if (!packageSummary) return null;
+
+  const pkg = {
+    ...packageSummary,
+    destination: packageSummary.destination || packageSummary.destination_name,
+  };
+  const variantsResponse = await fetchJson(
+    `${API_URL}/api/v1/tour-packages/${encodeURIComponent(String(slug))}/variants?page=1&page_size=100`
+  );
+  const variantsData = variantsResponse.data;
+  const variants = Array.isArray(variantsData)
+    ? variantsData
+    : variantsData?.items || variantsData?.results || variantsData?.variants || [];
+  if (!Array.isArray(variants)) throw new Error("The tour variant API returned an invalid response.");
+
+  const selectedVariant = variants.find((item) => item.is_default) || variants[0] || {};
+  let details = selectedVariant;
+  if (selectedVariant.slug) {
+    const detailsResponse = await fetchJson(
+      `${API_URL}/api/v1/tour-packages/${encodeURIComponent(String(slug))}/variants/${encodeURIComponent(selectedVariant.slug)}/details`
+    );
+    if (detailsResponse.status === 200) details = { ...selectedVariant, ...detailsResponse.data };
+  }
+
+  const variant = {
+    ...selectedVariant,
+    ...details,
+    selling_price: selectedVariant.selling_price ?? pkg.selling_price ?? pkg.price,
+    currency: selectedVariant.currency || pkg.currency || "INR",
+    banner: details.banner || selectedVariant.banner || pkg.banner || null,
+  };
+  return { pkg, variant, details };
 }
 
 function renderPackageHtml(shell, pkg, variant, details, slug) {
@@ -226,20 +320,12 @@ module.exports = async function packageSeoHandler(request, response) {
       return;
     }
 
-    const packageResponse = await fetchJson(`${API_URL}/api/v1/tour-packages/${encodedSlug}`);
-    if (packageResponse.status === 404) {
+    const packageData = await fetchPackageData(String(slug));
+    if (!packageData) {
       await sendShell(request, response, 404);
       return;
     }
-    const pkg = packageResponse.data?.package || packageResponse.data;
-    const variant = pkg.default_variant || {};
-    let details = variant;
-    if (variant.slug) {
-      const detailResponse = await fetchJson(
-        `${API_URL}/api/v1/tour-packages/${encodedSlug}/variants/${encodeURIComponent(variant.slug)}/details`
-      );
-      if (detailResponse.status === 200) details = { ...variant, ...detailResponse.data };
-    }
+    const { pkg, variant, details } = packageData;
 
     const origin = allowedShellHost(request);
     const shellResponse = await fetch(`${origin}/index.html`, { headers: { Accept: "text/html" } });
@@ -262,3 +348,7 @@ module.exports = async function packageSeoHandler(request, response) {
     response.end("Tour package page could not be rendered.");
   }
 };
+
+module.exports.fetchPublishedPackages = fetchPublishedPackages;
+module.exports.fetchPackageData = fetchPackageData;
+module.exports.renderPackageHtml = renderPackageHtml;

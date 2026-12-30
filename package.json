@@ -19,7 +19,7 @@
   "scripts": {
     "start": "react-scripts start",
     "generate:sitemap": "node scripts/generate-sitemap.js",
-    "build": "npm run generate:sitemap && react-scripts build",
+    "build": "npm run generate:sitemap && react-scripts build && node scripts/prerender-packages.js",
     "test": "react-scripts test",
     "postinstall": "patch-package",
     "eject": "react-scripts eject"

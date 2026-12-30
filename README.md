@@ -87,11 +87,23 @@ repository; the backend seed parity test verifies this.
 
 ### Package SEO and slug redirects
 
-The Vercel deployment routes package-slug requests through
-`api/package-seo.js`. It returns package-specific HTML metadata, structured
-data and crawlable package content before the React app loads, and sends HTTP
-301 responses for previous slugs recorded by the backend. Set `API_BASE_URL`
-for the Vercel function when the public API is hosted at a different origin;
-otherwise it uses `https://api.gantabyaa.in`. Apply the backend Alembic
-migrations before deploying this frontend so package metadata, brochures,
-FAQs, memories and slug redirects are available.
+`npm run build` prerenders every published package into
+`build/<package-slug>/index.html`, including package-specific metadata,
+canonical URLs, structured data and crawlable content. The build reads
+published package, seasonal-variant and departure data from the public API,
+and validates each generated page's JSON-LD before deployment. The current VPS
+deployment serves these static files; its web root must point to `build` and
+serve directory index files.
+
+The same renderer is exposed through `api/package-seo.js` for Vercel
+deployments. It also returns HTTP 301 redirects for historical slugs recorded
+by the backend. Set `API_BASE_URL` if the public API uses a different origin.
+Apply the backend Alembic migrations before deploying so editable SEO fields,
+brochures, FAQs, memories and slug redirects are available.
+When a package's SEO description is blank, its package description is used as
+the fallback; enter a custom description in the admin panel to override it.
+
+After deploying, use Google Search Console's URL Inspection live test on a
+package URL and confirm its rendered HTML contains the package title,
+description, canonical URL and valid Product/Breadcrumb JSON-LD before
+requesting indexing.
