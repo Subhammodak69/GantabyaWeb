@@ -1,11 +1,11 @@
+import { getVisibleHomePageSections } from "./HomePage";
+import seedConfig from "../homePage/seedConfig";
+
 jest.mock("react-router-dom", () => ({
   Link: ({ children }) => children,
   useNavigate: () => jest.fn(),
   useSearchParams: () => [new URLSearchParams()],
 }), { virtual: true });
-
-import { getVisibleHomePageSections } from "./HomePage";
-import seedConfig from "../homePage/seedConfig";
 
 describe("getVisibleHomePageSections", () => {
   it("orders the bundled seed sections and preserves each registered type", () => {
@@ -14,11 +14,14 @@ describe("getVisibleHomePageSections", () => {
     expect(sections.map((section) => section.type)).toEqual([
       "hero",
       "category_tabs",
+      "image_text",
       "destination_grid",
       "package_grid",
       "package_grid",
       "testimonials",
       "cta",
+      "feature_grid",
+      "rich_text",
     ]);
   });
 

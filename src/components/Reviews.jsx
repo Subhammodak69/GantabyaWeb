@@ -51,7 +51,7 @@ export default function Reviews({ reviews = [] }) {
                         </div>
                       )}
                       <div>
-                        <h4 className="text-xs font-bold text-navy truncate max-w-[150px]">{r.name || r.reviewer_by || "Verified Traveller"}</h4>
+                        <h3 className="text-xs font-bold text-navy truncate max-w-[150px]">{r.name || r.reviewer_by || "Verified Traveller"}</h3>
                         <p className="text-[10px] text-slate-400">
                           {r.created_at ? new Date(r.created_at).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" }) : "Verified Guest"}
                         </p>

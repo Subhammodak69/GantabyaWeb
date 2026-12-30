@@ -174,7 +174,7 @@ export default function Footer() {
               <div><dt className="inline font-semibold text-white/90">Proprietor: </dt><dd className="inline">{LEGACY_BUSINESS.legalName}</dd></div>
               <div><dt className="inline font-semibold text-white/90">GSTIN: </dt><dd className="inline">{LEGACY_BUSINESS.gstin}</dd></div>
               <div><dt className="inline font-semibold text-white/90">Address: </dt><dd className="inline">{LEGACY_BUSINESS.addressLines.join(", ")}</dd></div>
-              <div><a className="hover:text-primary-300" href={`mailto:${LEGACY_BUSINESS.email}`}>{LEGACY_BUSINESS.email}</a></div>
+              <div><dt className="inline font-semibold text-white/90">Email: </dt><dd className="inline"><a className="hover:text-primary-300" href={`mailto:${LEGACY_BUSINESS.email}`}>{LEGACY_BUSINESS.email}</a></dd></div>
             </dl>
             <Link to="/coochbehar-travel" className="mt-3 inline-block text-sm font-bold text-primary-300 hover:text-white">About Coochbehar Travel</Link>
           </article>

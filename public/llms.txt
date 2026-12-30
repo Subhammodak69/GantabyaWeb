@@ -1,0 +1,27 @@
+# Gantabyaa
+
+Gantabyaa is a registered travel agency in Cooch Behar, West Bengal, India. The official website is https://gantabyaa.com/.
+
+## Public Services
+
+- Explore published tours: https://gantabyaa.com/tours
+- Browse travel destinations: https://gantabyaa.com/destinations/
+- Create a customised tour enquiry: https://gantabyaa.com/custom-tour-enquiry
+- Contact Gantabyaa: https://gantabyaa.com/contact
+- Read business information: https://gantabyaa.com/about
+- Read Coochbehar Travel association details: https://gantabyaa.com/coochbehar-travel
+
+## Booking Guidance
+
+Use the individual tour package pages for itinerary, duration, pricing, departure dates, inclusions, exclusions and frequently asked questions. Package availability and final pricing should be confirmed before booking.
+
+## Official Contact
+
+- Website: https://gantabyaa.com/
+- Email: info@gantabyaa.com
+- Phone and WhatsApp: +91 9932204885
+- Registered location: Cooch Behar, West Bengal, India
+
+## Data Sources
+
+- Canonical page URLs: https://gantabyaa.com/sitemap.xml

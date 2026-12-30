@@ -4,12 +4,14 @@
 
 @layer base {
   :root {
-    --color-primary: #0094DA;
+    --color-primary: #006DA8;
+    --color-primary-rgb: 0 109 168;
     --color-primary-dark: #006DA8;
     --color-primary-light: #E6F4FC;
-    --color-accent: #F26522;
+    --color-accent: #B84510;
+    --color-accent-rgb: 184 69 16;
     --color-accent-light: #FFF0E6;
-    --color-success: #00A859;
+    --color-success: #00843F;
     --color-navy: #1B2D4B;
     --color-navy-dark: #0F1A2E;
     --header-height: 108px;
@@ -73,6 +75,23 @@
 }
 
 @layer components {
+  /* Keep small informational labels readable on light surfaces. */
+  .text-slate-400 {
+    color: #64748b;
+  }
+  .text-primary,
+  .eyebrow {
+    color: #006da8 !important;
+  }
+  .bg-primary {
+    background-color: #006da8 !important;
+  }
+  .bg-accent,
+  .bg-accent-500,
+  .btn-accent {
+    background-color: #b84510 !important;
+  }
+
   /* Primary CTA button */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-600 hover:shadow-lg active:translate-y-0;
