@@ -170,7 +170,7 @@ export default function PackageDetailsPage() {
   const [eligibility, setEligibility] = useState(null);
   const [eligibilityLoading, setEligibilityLoading] = useState(false);
   const [wishlistState, setWishlistState] = useState("idle");
-  const [openItineraryDays, setOpenItineraryDays] = useState({ 0: true, 1: true });
+  const [openItineraryDays, setOpenItineraryDays] = useState({});
   const [selectedDepartureDate, setSelectedDepartureDate] = useState(null);
   const [dateModalOpen, setDateModalOpen] = useState(false);
   const [shareNotice, setShareNotice] = useState("");
@@ -496,10 +496,10 @@ export default function PackageDetailsPage() {
   };
 
   const toggleItineraryDay = (idx) => {
-    setOpenItineraryDays((prev) => ({
-      ...prev,
-      [idx]: !prev[idx],
-    }));
+    setOpenItineraryDays((prev) => {
+      const isOpen = prev[idx] ?? true;
+      return { ...prev, [idx]: !isOpen };
+    });
   };
 
   const handleSubmitReview = async (event) => {
@@ -911,14 +911,28 @@ export default function PackageDetailsPage() {
           <p className="eyebrow">Detailed Schedule</p>
           <h2 className="section-title text-xl sm:text-2xl mb-6">Day-by-Day Itinerary</h2>
 
+          <nav aria-label="Jump to itinerary day" className="mb-5 flex gap-2 overflow-x-auto pb-2">
+            {active.itinerary.map((day, idx) => (
+              <a
+                key={day.id || idx}
+                href={`#itinerary-day-${idx + 1}`}
+                aria-label={`Jump to day ${day.day || idx + 1}: ${day.title || "itinerary details"}`}
+                className="shrink-0 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-primary hover:text-primary"
+              >
+                Day {day.day || idx + 1}
+              </a>
+            ))}
+          </nav>
+
           <div className="space-y-3">
             {active.itinerary.map((day, idx) => {
-              const isOpen = openItineraryDays[idx];
+              const isOpen = openItineraryDays[idx] ?? true;
               return (
-                <div key={day.id || idx} className="card">
+                <div key={day.id || idx} id={`itinerary-day-${idx + 1}`} className="card scroll-mt-24">
                   <button
                     onClick={() => toggleItineraryDay(idx)}
-                    className="flex w-full items-center justify-between p-4 text-left font-bold text-navy hover:bg-slate-50 transition"
+                    className="flex w-full items-center justify-between gap-4 p-4 text-left font-bold text-navy transition hover:bg-slate-50 sm:p-5"
+                    aria-expanded={isOpen}
                   >
                     <div className="flex items-center gap-3">
                       <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-bold text-white flex-shrink-0">
@@ -929,8 +943,8 @@ export default function PackageDetailsPage() {
                     {isOpen ? <ChevronUp size={18} className="text-slate-400" /> : <ChevronDown size={18} className="text-slate-400" />}
                   </button>
                   {isOpen && (
-                    <div className="px-4 pb-4 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-100 ml-11">
-                      {day.description}
+                    <div className="ml-11 border-t border-slate-100 px-4 pb-5 pt-3 text-sm leading-7 text-slate-600 sm:px-5">
+                      {day.description || "Details for this day will be shared soon."}
                     </div>
                   )}
                 </div>
