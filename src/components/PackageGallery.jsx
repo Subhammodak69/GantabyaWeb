@@ -20,6 +20,10 @@ export default function PackageGallery({ pack, openThumbnailsInModal = false }) 
     })
     .map((item) => typeof item === "string" ? { url: item, type: "image" } : item);
 
+  useEffect(() => {
+    setActive((current) => Math.min(current, Math.max(gallery.length - 1, 0)));
+  }, [gallery.length]);
+
   // Hooks must be called before any early return
   const openModal = (index) => {
     setModalIndex(index);
@@ -75,10 +79,10 @@ export default function PackageGallery({ pack, openThumbnailsInModal = false }) 
           </div>
 
           {/* GALLERY GRID */}
-          <div className="grid gap-3 lg:grid-cols-[1fr_140px]">
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
             {/* Main Image */}
             <div 
-              className="relative h-64 w-full rounded-2xl overflow-hidden bg-slate-200 cursor-pointer group lg:h-[460px] shadow-card"
+              className="relative h-64 w-full rounded-2xl overflow-hidden bg-slate-200 cursor-pointer group lg:h-[450px] shadow-card"
               onClick={() => openModal(active)}
             >
               {isVideo(selected) ? (
@@ -98,26 +102,40 @@ export default function PackageGallery({ pack, openThumbnailsInModal = false }) 
             </div>
 
             {/* Thumbnails */}
-            <div className="grid grid-cols-4 gap-2 lg:grid-cols-1">
-              {gallery.map((item, index) => (
-                <button
-                  key={item.id || item.url + index}
-                  className={`h-14 overflow-hidden rounded-xl border-2 transition hover:scale-105 lg:h-[105px] ${
-                    index === active ? "border-primary opacity-100 shadow-md shadow-primary/20" : "border-transparent opacity-60 hover:opacity-80"
-                  }`}
-                  onClick={() => {
-                    setActive(index);
-                    if (openThumbnailsInModal) openModal(index);
-                  }}
-                  aria-label={`View ${item.alt || "gallery item"}`}
-                >
-                  {isVideo(item) ? (
-                    <video className="h-full w-full object-cover" src={item.url} aria-label={item.alt || undefined} muted />
-                  ) : (
-                    <img className="h-full w-full object-cover" src={item.url} alt={item.alt || ""} />
-                  )}
-                </button>
-              ))}
+            <div className="grid grid-cols-4 gap-2 lg:grid-cols-2 lg:grid-rows-3">
+              {gallery.slice(0, 6).map((item, index) => {
+                const hasMore = gallery.length > 6 && index === 5;
+                const extraCount = gallery.length - 5;
+                return (
+                  <button
+                    key={item.id || item.url + index}
+                    className={`relative aspect-square h-14 overflow-hidden rounded-xl border-2 transition hover:scale-[1.03] lg:h-auto ${
+                      index === active ? "border-primary opacity-100 shadow-md shadow-primary/20" : "border-transparent opacity-60 hover:opacity-80"
+                    }`}
+                    onClick={() => {
+                      if (hasMore) {
+                        setActive(index);
+                        openModal(index);
+                        return;
+                      }
+                      setActive(index);
+                      if (openThumbnailsInModal) openModal(index);
+                    }}
+                    aria-label={hasMore ? `View ${extraCount} more gallery images` : `View ${item.alt || "gallery item"}`}
+                  >
+                    {isVideo(item) ? (
+                      <video className="h-full w-full object-cover" src={item.url} aria-label={item.alt || undefined} muted />
+                    ) : (
+                      <img className="h-full w-full object-cover" src={item.url} alt={item.alt || ""} />
+                    )}
+                    {hasMore && (
+                      <span className="absolute inset-0 flex items-center justify-center bg-slate-950/65 text-lg font-bold text-white">
+                        +{extraCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
