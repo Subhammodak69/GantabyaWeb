@@ -35,6 +35,24 @@ function formatPricingBasis(basis = "Per person", occupancy = "Twin sharing") {
     : normalizedBasis;
 }
 
+function normalizePersonPricing(value = []) {
+  if (!Array.isArray(value)) return [];
+  const unique = new Map();
+  value.forEach((row) => {
+    const persons = Number(row?.persons);
+    const sellingPrice = Number(row?.selling_price);
+    const listPrice = Number(row?.list_price);
+    if (persons >= 1) {
+      unique.set(persons, {
+        persons,
+        selling_price: Number.isFinite(sellingPrice) ? sellingPrice : 0,
+        list_price: Number.isFinite(listPrice) ? listPrice : 0,
+      });
+    }
+  });
+  return [...unique.values()].sort((left, right) => left.persons - right.persons);
+}
+
 function concisePricingExclusions(exclusions = []) {
   const source = (Array.isArray(exclusions) ? exclusions : []).filter(Boolean).join(" ").toLowerCase();
   const isLandPackage = /\bland package\b|\bland tour programm?e\b/.test(source);
@@ -243,6 +261,7 @@ export default function PackageDetailsPage() {
   const activePriceLabel = formatPrice(activeSellingPrice, active.currency || pack.currency);
   const activeListPriceLabel = formatPrice(active.list_price, active.currency || pack.currency);
   const pricingBasisText = formatPricingBasis(active.pricing_basis, active.occupancy_type);
+  const personPricing = normalizePersonPricing(active.person_pricing);
   const pricingExclusionsText = concisePricingExclusions(active.exclusions || [])
     || (active.exclusions?.length ? `Price exclusions: ${active.exclusions.join(" · ")}` : "");
   const today = new Date();
@@ -515,6 +534,32 @@ export default function PackageDetailsPage() {
             <p className="mt-1 max-w-3xl text-xs leading-5 text-white/75">
               {pricingExclusionsText}
             </p>
+          )}
+          {personPricing.length > 0 && (
+            <div className="mt-4 max-w-2xl rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-white/70">Price by number of people</p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {personPricing.map((row) => {
+                  const sellingLabel = formatPrice(row.selling_price, active.currency || pack.currency);
+                  const listLabel = formatPrice(row.list_price, active.currency || pack.currency);
+                  return (
+                    <div key={row.persons} className="rounded-lg bg-white/10 px-3 py-2">
+                      <p className="text-xs font-semibold text-white/80">
+                        {row.persons} {row.persons === 1 ? "person" : "people"}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                        <span className="text-sm font-extrabold text-white">
+                          {sellingLabel || "Price on request"}
+                        </span>
+                        {listLabel && Number(row.list_price) > Number(row.selling_price) && (
+                          <span className="text-xs text-white/50 line-through">{listLabel}</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           <div className="mt-4 max-w-4xl">
