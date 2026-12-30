@@ -51,6 +51,7 @@ function normalizePersonPricing(value = []) {
     if (persons >= 1) {
       unique.set(persons, {
         persons,
+        occupancy_type: String(row?.occupancy_type || "Twin sharing").trim() || "Twin sharing",
         selling_price: Number.isFinite(sellingPrice) ? sellingPrice : 0,
         list_price: Number.isFinite(listPrice) ? listPrice : 0,
       });
@@ -263,7 +264,18 @@ export default function PackageDetailsPage() {
   }
 
   const active = variant || pack.seasons?.[selected] || {};
-  const personPricing = normalizePersonPricing(active.person_pricing);
+  const normalizedPersonPricing = normalizePersonPricing(active.person_pricing);
+  const personPricing = normalizedPersonPricing.some((row) => row.persons === 1)
+    ? normalizedPersonPricing
+    : [
+      {
+        persons: 1,
+        occupancy_type: active.occupancy_type || "Twin sharing",
+        list_price: Number(active.list_price) || 0,
+        selling_price: Number(active.selling_price ?? active.starting_price ?? active.price) || 0,
+      },
+      ...normalizedPersonPricing,
+    ].filter((row) => Number(row.selling_price) > 0 || Number(row.list_price) > 0);
   const startingPersonPrice = personPricing.find((row) => Number(row.selling_price) > 0);
   const activeSellingPrice = startingPersonPrice?.selling_price
     ?? active.selling_price
@@ -556,6 +568,7 @@ export default function PackageDetailsPage() {
                       <p className="text-xs font-semibold text-white/80">
                         {row.persons} {row.persons === 1 ? "person" : "people"}
                       </p>
+                      <p className="mt-0.5 text-[10px] text-white/60">{row.occupancy_type}</p>
                       <div className="mt-1 flex flex-wrap items-baseline gap-2">
                         <span className="text-sm font-extrabold text-white">
                           {sellingLabel || "Price on request"}
