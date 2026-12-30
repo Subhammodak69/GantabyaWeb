@@ -27,6 +27,16 @@ function formatPricingBasis(basis = "Per person", occupancy = "Twin sharing") {
     : normalizedBasis;
 }
 
+function formatTourDuration(pkg, variant) {
+  const days = Number(variant?.duration_days ?? pkg?.duration_days);
+  const nights = Number(variant?.duration_nights ?? pkg?.duration_nights);
+  const parts = [];
+
+  if (Number.isInteger(days) && days > 0) parts.push(`${days} ${days === 1 ? "day" : "days"}`);
+  if (Number.isInteger(nights) && nights >= 0) parts.push(`${nights} ${nights === 1 ? "night" : "nights"}`);
+  return parts.join(" / ");
+}
+
 function concisePricingExclusions(exclusions = []) {
   const source = (Array.isArray(exclusions) ? exclusions : []).filter(Boolean).join(" ").toLowerCase();
   const isLandPackage = /\bland package\b|\bland tour programm?e\b/.test(source);
@@ -39,13 +49,75 @@ function concisePricingExclusions(exclusions = []) {
     : "";
 }
 
-function packageDescription(pkg) {
-  const manualDescription = plainText(pkg.seo_description);
-  if (manualDescription) return manualDescription.slice(0, 500);
-  const description = plainText(pkg.description);
-  if (description) return description.slice(0, 320);
-  const destination = plainText(pkg.destination);
-  return `${pkg.title} tour package${destination ? ` in ${destination}` : ""}. Explore package details, pricing and upcoming departures with Gantabyaa.`;
+function packageDisplayName(pkg) {
+  const title = plainText(pkg.seo_title) || plainText(pkg.title);
+  const destination = plainText(pkg.destination || pkg.destination_name);
+  return destination && !title.toLowerCase().includes(destination.toLowerCase())
+    ? `${destination} Tour Package - ${title}`
+    : title;
+}
+
+function packageDescription(pkg, variant = {}) {
+  const description = plainText(pkg.seo_description) || plainText(pkg.description);
+  const destination = plainText(pkg.destination || pkg.destination_name);
+  const facts = [];
+
+  if (destination && (
+    !description.toLowerCase().includes(destination.toLowerCase())
+    || !/\btour\s+packages?\b/i.test(description)
+  )) {
+    facts.push(`${destination} tour package`);
+  }
+
+  const duration = formatTourDuration(pkg, variant);
+  const days = Number(variant.duration_days ?? pkg.duration_days);
+  const nights = Number(variant.duration_nights ?? pkg.duration_nights);
+  if (duration && (
+    (Number.isInteger(days) && !new RegExp(`\\b${days}\\s*days?\\b`, "i").test(description))
+    || (Number.isInteger(nights) && !new RegExp(`\\b${nights}\\s*nights?\\b`, "i").test(description))
+  )) {
+    facts.push(duration);
+  }
+
+  const price = Number(
+    variant.selling_price ?? variant.starting_price ?? variant.price
+    ?? pkg.selling_price ?? pkg.starting_price ?? pkg.price
+  );
+  if (Number.isFinite(price) && price > 0) {
+    const currency = variant.currency || pkg.currency || "INR";
+    const formattedPrice = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(price);
+    if (!description.includes(formattedPrice) && !description.includes(String(price))) {
+      facts.push(`From ${formattedPrice} ${formatPricingBasis(variant.pricing_basis, variant.occupancy_type).toLowerCase()}`);
+    }
+  }
+
+  const fallback = `${packageDisplayName(pkg)}. Explore package details, pricing and upcoming departures with Gantabyaa.`;
+  const sourceDescription = description || fallback;
+  return facts.length
+    ? `${facts.join(". ")}${sourceDescription ? `. ${sourceDescription}` : ""}`
+    : sourceDescription;
+}
+
+function packageTitle(pkg) {
+  const title = packageDisplayName(pkg);
+  const withType = /\btour\s+packages?\b|\btours?\b/i.test(title) ? title : `${title} Tour Package`;
+  return /\bGantabyaa\s*$/i.test(withType) ? withType : `${withType} | Gantabyaa`;
+}
+
+function metaDescription(value) {
+  const description = plainText(value);
+  const maxLength = 300;
+  if (description.length <= maxLength) return description;
+
+  const sentenceEnd = description.slice(0, maxLength).lastIndexOf(". ");
+  if (sentenceEnd >= 100) return description.slice(0, sentenceEnd + 1);
+
+  const wordEnd = description.lastIndexOf(" ", maxLength - 3);
+  return `${description.slice(0, wordEnd > 0 ? wordEnd : maxLength - 3).trimEnd()}...`;
 }
 
 function replaceMeta(html, attribute, name, content) {
@@ -100,7 +172,7 @@ function packageSchema(pkg, variant, details, departures, description, canonical
       },
       {
         "@type": "Product",
-        name: pkg.title,
+        name: packageDisplayName(pkg),
         description,
         ...(pkg.tour_code ? { sku: pkg.tour_code } : {}),
         ...(variant.banner?.image ? { image: [variant.banner.image] } : {}),
@@ -113,7 +185,7 @@ function packageSchema(pkg, variant, details, departures, description, canonical
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "Holidays", item: `${SITE_URL}/tours` },
-          { "@type": "ListItem", position: 3, name: pkg.title, item: canonical },
+          { "@type": "ListItem", position: 3, name: packageDisplayName(pkg), item: canonical },
         ],
       },
       ...(faqs.length ? [{
@@ -130,6 +202,7 @@ function packageSchema(pkg, variant, details, departures, description, canonical
 
 function renderPackageContent(pkg, variant, details, departures, description) {
   const price = Number(variant.selling_price ?? variant.starting_price ?? variant.price);
+  const duration = formatTourDuration(pkg, variant);
   const priceText = Number.isFinite(price) && price > 0
     ? new Intl.NumberFormat("en-IN", { style: "currency", currency: variant.currency || "INR", maximumFractionDigits: 0 }).format(price)
     : "Price on request";
@@ -160,12 +233,13 @@ function renderPackageContent(pkg, variant, details, departures, description) {
   return `<main style="max-width:72rem;margin:2rem auto;padding:0 1rem;font-family:Arial,sans-serif;line-height:1.6;color:#172033">
     <article>
       <img src="${escapeHtml(image)}" alt="${escapeHtml(imageAlt)}" style="width:100%;max-height:28rem;object-fit:cover" />
-      <h1>${escapeHtml(pkg.title)}</h1>
+      <h1>${escapeHtml(packageDisplayName(pkg))}</h1>
       ${pkg.destination ? `<p>${escapeHtml(pkg.destination)}</p>` : ""}
       <p>${escapeHtml(description)}</p>
       <section><h2>Recommended price</h2><p>${escapeHtml(priceText)}</p><p>${escapeHtml(pricingBasis)}.</p>
         ${pricingExclusions ? `<p>${escapeHtml(pricingExclusions)}</p>` : ""}
       </section>
+      ${duration ? `<section><h2>Tour duration</h2><p>${escapeHtml(duration)}</p></section>` : ""}
       <section><h2>Upcoming departures and seat availability</h2>${departureMarkup}</section>
       ${details.brochure_url ? `<p><a href="${escapeHtml(details.brochure_url)}">Download PDF brochure</a></p>` : ""}
       ${memoryMarkup ? `<section><h2>Travel Memories - Our Guests, Our Pride</h2>${memoryMarkup}</section>` : ""}
@@ -249,21 +323,22 @@ async function fetchPackageData(slug, publishedPackages = null) {
 }
 
 function renderPackageHtml(shell, pkg, variant, details, slug) {
-  const title = plainText(pkg.seo_title) || `${plainText(pkg.title)} Tour Package | Gantabyaa`;
-  const description = packageDescription(pkg);
+  const title = packageTitle(pkg);
+  const description = packageDescription(pkg, variant);
+  const descriptionSnippet = metaDescription(description);
   const canonical = `${SITE_URL}/${encodeURIComponent(slug)}/`;
   const image = variant.banner?.image || DEFAULT_IMAGE;
   const imageAlt = variant.banner?.image_alt || pkg.title;
   const departures = upcomingDepartures(details.departure_dates || variant.departure_dates);
   let html = shell.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
-  html = replaceMeta(html, "name", "description", description);
+  html = replaceMeta(html, "name", "description", descriptionSnippet);
   html = replaceMeta(html, "property", "og:title", title);
-  html = replaceMeta(html, "property", "og:description", description);
+  html = replaceMeta(html, "property", "og:description", descriptionSnippet);
   html = replaceMeta(html, "property", "og:url", canonical);
   html = replaceMeta(html, "property", "og:image", image);
   html = replaceMeta(html, "property", "og:image:alt", imageAlt);
   html = replaceMeta(html, "name", "twitter:title", title);
-  html = replaceMeta(html, "name", "twitter:description", description);
+  html = replaceMeta(html, "name", "twitter:description", descriptionSnippet);
   html = replaceMeta(html, "name", "twitter:image", image);
   html = replaceMeta(html, "name", "twitter:image:alt", imageAlt);
   html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${escapeHtml(canonical)}" />`);
@@ -352,3 +427,8 @@ module.exports = async function packageSeoHandler(request, response) {
 module.exports.fetchPublishedPackages = fetchPublishedPackages;
 module.exports.fetchPackageData = fetchPackageData;
 module.exports.renderPackageHtml = renderPackageHtml;
+module.exports.packageDisplayName = packageDisplayName;
+module.exports.packageTitle = packageTitle;
+module.exports.packageDescription = packageDescription;
+module.exports.formatTourDuration = formatTourDuration;
+module.exports.metaDescription = metaDescription;

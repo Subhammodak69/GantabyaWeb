@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTravel } from "../contexts/TravelContext";
 import { addToWishlist, removeFromWishlist } from "../api";
 import { Heart, LoaderCircle, MapPin, Clock, ArrowRight } from "lucide-react";
@@ -19,6 +19,7 @@ export default function PackageCard({ pack, index }) {
   const navigate = useNavigate();
   const videoRef = useRef(null);
   const [wishlistState, setWishlistState] = useState(pack.is_wishlist ? "added" : "idle");
+  const packagePath = `/${encodeURIComponent(pack.slug || pack.id)}/`;
   const sellingPrice = pack.selling_price ?? pack.starting_price ?? pack.price;
   const priceLabel = formatPrice(sellingPrice, pack.currency);
   const listPriceLabel = formatPrice(pack.list_price, pack.currency);
@@ -139,7 +140,13 @@ export default function PackageCard({ pack, index }) {
               {pack.code || "TOUR"} {pack.season_name ? `· ${pack.season_name}` : ""}
             </p>
             <h3 className="font-display text-sm font-bold text-navy group-hover:text-primary transition-colors line-clamp-2 leading-snug">
-              {pack.title}
+              <Link
+                to={packagePath}
+                onClick={(event) => event.stopPropagation()}
+                className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                {pack.title}
+              </Link>
             </h3>
           </div>
 

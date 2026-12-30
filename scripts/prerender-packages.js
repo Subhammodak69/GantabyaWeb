@@ -3,6 +3,7 @@ const path = require("node:path");
 const {
   fetchPackageData,
   fetchPublishedPackages,
+  packageDisplayName,
   renderPackageHtml,
 } = require("../api/package-seo");
 
@@ -27,8 +28,8 @@ function validatePackageHtml(html, pkg) {
   const schemas = readJsonLd(html, pkg.slug);
   const hasProduct = schemas.some((schema) => (
     Array.isArray(schema["@graph"])
-      ? schema["@graph"].some((item) => item["@type"] === "Product" && item.name === pkg.title)
-      : schema["@type"] === "Product" && schema.name === pkg.title
+      ? schema["@graph"].some((item) => item["@type"] === "Product" && item.name === packageDisplayName(pkg))
+      : schema["@type"] === "Product" && schema.name === packageDisplayName(pkg)
   ));
   if (!hasProduct) throw new Error(`${pkg.slug} is missing package-specific Product structured data.`);
 
@@ -36,7 +37,7 @@ function validatePackageHtml(html, pkg) {
   if (!html.includes(`<link rel="canonical" href="${canonical}" />`)) {
     throw new Error(`${pkg.slug} is missing its package-specific canonical URL.`);
   }
-  if (!html.includes(`<h1>${pkg.title.replace(/[&<>"']/g, (character) => ({
+  if (!html.includes(`<h1>${packageDisplayName(pkg).replace(/[&<>"']/g, (character) => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
