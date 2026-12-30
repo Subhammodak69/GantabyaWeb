@@ -160,7 +160,7 @@ export default function Footer() {
             <dl className="mt-3 space-y-2 text-sm leading-6 text-white/70">
               <div><dt className="inline font-semibold text-white/90">Proprietor: </dt><dd className="inline">{GANTABYAA.legalName}</dd></div>
               <div><dt className="inline font-semibold text-white/90">GSTIN: </dt><dd className="inline">{GANTABYAA.gstin}</dd></div>
-              <div><dt className="inline font-semibold text-white/90">Constitution: </dt><dd className="inline">{GANTABYAA.businessType} Â· India</dd></div>
+              <div><dt className="inline font-semibold text-white/90">Constitution: </dt><dd className="inline">{GANTABYAA.businessType}{' \u00b7 '}India</dd></div>
               <div><dt className="inline font-semibold text-white/90">Established: </dt><dd className="inline">{GANTABYAA.established}</dd></div>
               <div><dt className="inline font-semibold text-white/90">Registered address: </dt><dd className="inline">{GANTABYAA.addressLines.length ? GANTABYAA.addressLines.join(", ") : "Please refer to the registered business documents."}</dd></div>
               <div><dt className="inline font-semibold text-white/90">Email: </dt><dd className="inline"><a className="hover:text-primary-300" href={`mailto:${GANTABYAA.email}`}>{GANTABYAA.email}</a></dd></div>
@@ -185,14 +185,14 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-white/10 bg-navy-dark">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-white/50 sm:flex-row sm:px-6">
-          <span>Â© {new Date().getFullYear()} Gantabyaa Â· All rights reserved</span>
-          <span>Gantabyaa Â· Associated with Coochbehar Travel</span>
+          <span>{'\u00a9'} {new Date().getFullYear()} Gantabyaa {'\u00b7'} All rights reserved</span>
+          <span>Gantabyaa {'\u00b7'} Associated with Coochbehar Travel</span>
           <div className="flex items-center gap-4">
             <Link to="/privacy-policy" className="transition hover:text-white">Privacy Policy</Link>
-            <span>Â·</span>
+            <span>{'\u00b7'}</span>
             <Link to="/terms-of-service" className="transition hover:text-white">Terms of Service</Link>
-            <span>Â·</span>
-            <span>Explore Â· Identify Â· Reinvent</span>
+            <span>{'\u00b7'}</span>
+            <span>Explore {'\u00b7'} Identify {'\u00b7'} Reinvent</span>
           </div>
         </div>
       </div>

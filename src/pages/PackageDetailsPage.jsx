@@ -23,6 +23,13 @@ function formatPrice(value, currency = "INR") {
   }).format(amount);
 }
 
+function formatDepartureDate(value) {
+  if (!value) return "";
+  const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
 export default function PackageDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -211,9 +218,80 @@ export default function PackageDetailsPage() {
   const activeSellingPrice = active.selling_price ?? active.starting_price ?? active.price ?? pack.price;
   const activePriceLabel = formatPrice(activeSellingPrice, active.currency || pack.currency);
   const activeListPriceLabel = formatPrice(active.list_price, active.currency || pack.currency);
+  const today = new Date();
+  const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const upcomingDepartures = (active.dates || [])
+    .filter((departure) => String(departure.departure_date || departure.date || "").slice(0, 10) >= todayString)
+    .sort((left, right) => String(left.departure_date || left.date).localeCompare(String(right.departure_date || right.date)));
   const showActiveDiscount = activePriceLabel
     && activeListPriceLabel
     && Number(active.list_price) > Number(activeSellingPrice);
+  const seoTitle = pack.seo_title?.trim() || `${pack.title} Tour Package | Gantabyaa`;
+  const seoDescription = pack.seo_description?.trim()
+    || `${pack.description || `${pack.title} ${pack.type === "DOMESTIC" ? "domestic" : "international"} tour package from Gantabyaa.`} ${pack.destination ? `Explore ${pack.destination} with Gantabyaa.` : ""}`.trim().slice(0, 320);
+  const packageSchema = (() => {
+    const price = Number(activeSellingPrice);
+    const nextDeparture = upcomingDepartures[0];
+    const hasSeatData = upcomingDepartures.length > 0
+      && upcomingDepartures.every((departure) => departure.available_seats != null);
+    const anySeatsAvailable = upcomingDepartures.some((departure) => Number(departure.available_seats) > 0);
+    const offer = Number.isFinite(price) && price > 0 ? {
+      "@type": "Offer",
+      url: `https://gantabyaa.com/${encodeURIComponent(pack.slug || id)}`,
+      priceCurrency: active.currency || pack.currency || "INR",
+      price,
+      description: `${active.pricing_basis || "Per person"}${active.occupancy_type ? `, ${active.occupancy_type}` : ""}`,
+      ...(nextDeparture ? { validFrom: nextDeparture.departure_date || nextDeparture.date } : {}),
+      ...(hasSeatData ? {
+        availability: anySeatsAvailable
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+        inventoryLevel: {
+          "@type": "QuantitativeValue",
+          value: upcomingDepartures.reduce((total, departure) => total + Number(departure.available_seats || 0), 0),
+        },
+      } : {}),
+      seller: { "@id": "https://gantabyaa.com/#organization" },
+    } : null;
+    const questions = (active.faqs || []).filter((item) => item?.question && item?.answer);
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://gantabyaa.com/#organization",
+          name: "Gantabyaa",
+          url: "https://gantabyaa.com/",
+        },
+        {
+          "@type": "Product",
+          name: pack.title,
+          description: seoDescription,
+          ...(pack.tour_code ? { sku: pack.tour_code } : {}),
+          ...(pack.image ? { image: [pack.image] } : {}),
+          category: `${pack.type === "DOMESTIC" ? "Domestic" : "International"} tour package`,
+          brand: { "@id": "https://gantabyaa.com/#organization" },
+          ...(offer ? { offers: offer } : {}),
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://gantabyaa.com/" },
+            { "@type": "ListItem", position: 2, name: "Holidays", item: "https://gantabyaa.com/tours" },
+            { "@type": "ListItem", position: 3, name: pack.title, item: `https://gantabyaa.com/${encodeURIComponent(pack.slug || id)}` },
+          ],
+        },
+        ...(questions.length ? [{
+          "@type": "FAQPage",
+          mainEntity: questions.map((item) => ({
+            "@type": "Question",
+            name: item.question,
+            acceptedAnswer: { "@type": "Answer", text: item.answer },
+          })),
+        }] : []),
+      ],
+    };
+  })();
 
   const handleCustomize = () => {
     navigate("/custom-tour-enquiry", {
@@ -322,12 +400,13 @@ export default function PackageDetailsPage() {
   return (
     <div className="bg-slate-50 pb-28">
       <Seo
-        title={`${pack.title} | Gantabyaa`}
-        description={`${pack.title} is a curated ${pack.type === "DOMESTIC" ? "domestic" : "international"} holiday package from Gantabyaa, featuring ${pack.destination || "incredible destinations"} and custom travel experiences.`}
+        title={seoTitle}
+        description={seoDescription}
         path={`/${encodeURIComponent(pack.slug || id)}`}
         image={pack.image || pack.cover_image || "https://gantabyaa.com/gantabyaa_og.png"}
         imageAlt={pack.image_alt || pack.title}
         robots="index,follow"
+        schema={packageSchema}
       />
       {/* Breadcrumbs */}
       <div className="bg-white border-b border-slate-200">
@@ -394,12 +473,50 @@ export default function PackageDetailsPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/70">Price per person</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/70">{active.pricing_basis || "Per person"}</span>
             <span className="font-display text-xl font-extrabold text-white">
               {activePriceLabel || "Price on request"}
             </span>
             {showActiveDiscount && (
               <span className="text-sm font-medium text-white/60 line-through">{activeListPriceLabel}</span>
+            )}
+          </div>
+          <p className="mt-1 text-xs font-medium text-white/75">
+            Occupancy: {active.occupancy_type || "Twin sharing"}
+          </p>
+          {active.exclusions?.length > 0 && (
+            <p className="mt-1 max-w-3xl text-xs leading-5 text-white/75">
+              Price exclusions: {active.exclusions.join(" · ")}
+            </p>
+          )}
+
+          <div className="mt-4 max-w-4xl">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-white/65">Upcoming departures and seats</p>
+            {upcomingDepartures.length ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {upcomingDepartures.slice(0, 3).map((departure, index) => (
+                  <button
+                    key={departure.id || departure.departure_date || departure.date || index}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDepartureDate(departure);
+                      setDateModalOpen(true);
+                    }}
+                    className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-left text-xs backdrop-blur transition hover:bg-white/20"
+                  >
+                    <span className="block font-semibold text-white">{formatDepartureDate(departure.departure_date || departure.date)}</span>
+                    <span className="mt-0.5 block text-white/75">
+                      {departure.available_seats == null
+                        ? "Seat availability on enquiry"
+                        : departure.available_seats > 0
+                          ? `${departure.available_seats} of ${departure.total_seats ?? "—"} seats available`
+                          : "Sold out"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-1 text-xs text-white/70">No upcoming departures have been published yet.</p>
             )}
           </div>
 
@@ -411,6 +528,17 @@ export default function PackageDetailsPage() {
             >
               Customise
             </button>
+            {active.brochure_url && (
+              <a
+                href={active.brochure_url}
+                target="_blank"
+                rel="noreferrer"
+                download
+                className="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/25"
+              >
+                Download PDF Brochure
+              </a>
+            )}
             <button
               onClick={toggleWishlist}
               disabled={wishlistState === "loading"}
@@ -695,7 +823,7 @@ export default function PackageDetailsPage() {
       </section>
 
       {/* Upcoming Departure Dates */}
-      {active.dates && active.dates.length > 0 && (
+      {upcomingDepartures.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
           {/* NOTE: Using a plain div instead of .card to avoid hover transform (-translate-y-1)
                which on mobile browsers cancels the tap/click before the modal can open */}
@@ -708,7 +836,7 @@ export default function PackageDetailsPage() {
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-              {active.dates.map((d, i) => {
+              {upcomingDepartures.map((d, i) => {
                 const isSoldOut = d.available_seats !== undefined && d.available_seats <= 0;
                 const isFewSeats = d.available_seats !== undefined && d.available_seats > 0 && d.available_seats <= 5;
                 const dateText = d.departure_date || d.date || d;
@@ -728,7 +856,7 @@ export default function PackageDetailsPage() {
                       <span className="text-lg">📅</span>
                       <div>
                         <p className="text-xs font-bold text-navy group-active:text-primary transition-colors">
-                          {dateText}
+                          {formatDepartureDate(dateText)}
                         </p>
                         {d.return_date && (
                           <p className="text-[10px] text-slate-400 font-medium">Return: {d.return_date}</p>
@@ -759,6 +887,41 @@ export default function PackageDetailsPage() {
                 );
               })}
             </div>
+          </div>
+        </section>
+      )}
+
+      {active.travel_memories?.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6" aria-labelledby="travel-memories-heading">
+          <p className="eyebrow">Guest Stories</p>
+          <h2 id="travel-memories-heading" className="section-title mb-5 text-xl sm:text-2xl">Travel Memories - Our Guests, Our Pride</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {active.travel_memories.map((memory, index) => (
+              <figure key={memory.id || memory.url || index} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <img
+                  src={memory.url}
+                  alt={memory.alt || ""}
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                {memory.caption && <figcaption className="px-4 py-3 text-sm font-medium text-slate-700">{memory.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {active.faqs?.length > 0 && (
+        <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6" aria-labelledby="package-faq-heading">
+          <p className="eyebrow">Helpful Answers</p>
+          <h2 id="package-faq-heading" className="section-title mb-5 text-xl sm:text-2xl">Frequently Asked Questions</h2>
+          <div className="space-y-3">
+            {active.faqs.map((faq, index) => (
+              <details key={faq.id || index} className="rounded-xl border border-slate-200 bg-white p-4">
+                <summary className="cursor-pointer text-sm font-semibold text-navy">{faq.question}</summary>
+                <p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-600">{faq.answer}</p>
+              </details>
+            ))}
           </div>
         </section>
       )}

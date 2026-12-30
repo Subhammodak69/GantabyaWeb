@@ -48,6 +48,7 @@ export default function Seo({
   schema,
 }) {
   const canonicalUrl = new URL(path.startsWith("/") ? path : `/${path}`, SITE_URL).toString();
+  const schemaJson = schema ? JSON.stringify(schema) : "";
 
   useEffect(() => {
     document.title = title;
@@ -126,17 +127,21 @@ export default function Seo({
   }, [canonicalUrl, description, favicon, image, imageAlt, robots, title, type]);
 
   useEffect(() => {
-    if (!schema) return undefined;
+    if (!schemaJson) return undefined;
 
-    const script = document.createElement("script");
-    script.type = "application/ld+json";
-    script.textContent = JSON.stringify(schema);
-    document.head.appendChild(script);
+    let script = document.head.querySelector('script[data-seo-schema="true"]');
+    if (!script) {
+      script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.setAttribute("data-seo-schema", "true");
+      document.head.appendChild(script);
+    }
+    script.textContent = schemaJson;
 
     return () => {
       script.remove();
     };
-  }, [schema]);
+  }, [schemaJson]);
 
   return null;
 }

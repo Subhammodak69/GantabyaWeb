@@ -579,6 +579,11 @@ function variant(v, i = 0) {
     itinerary: listItems(v.itinerary).map((day) => ({ ...day, title: displayText(day?.title), description: displayText(day?.description) })),
     inclusions: listItems(v.inclusions).map(displayText).filter(Boolean),
     exclusions: listItems(v.exclusions).map(displayText).filter(Boolean),
+    brochure_url: v.brochure_url || "",
+    faqs: listItems(v.faqs).filter((item) => item?.question && item?.answer),
+    travel_memories: listItems(v.travel_memories)
+      .filter((item) => item?.url)
+      .map((item) => ({ ...item, alt: item.alt || "", caption: item.caption || "" })),
     is_default: Boolean(v.is_default ?? i === 0),
   };
 }

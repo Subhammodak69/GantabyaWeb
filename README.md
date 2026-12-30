@@ -84,3 +84,14 @@ separately. Copy `.env.example` to `.env.local` for local development and
 replace its placeholder values. The client seed JSON must stay identical to
 the canonical backend seed at `app/data/home_page_seed.json` in the CT
 repository; the backend seed parity test verifies this.
+
+### Package SEO and slug redirects
+
+The Vercel deployment routes package-slug requests through
+`api/package-seo.js`. It returns package-specific HTML metadata, structured
+data and crawlable package content before the React app loads, and sends HTTP
+301 responses for previous slugs recorded by the backend. Set `API_BASE_URL`
+for the Vercel function when the public API is hosted at a different origin;
+otherwise it uses `https://api.gantabyaa.in`. Apply the backend Alembic
+migrations before deploying this frontend so package metadata, brochures,
+FAQs, memories and slug redirects are available.

@@ -10,6 +10,14 @@
   },
   "routes": [
     { "handle": "filesystem" },
+    {
+      "src": "^/(tours|destinations|custom-tour-enquiry|contact|about|coochbehar-travel|privacy-policy|terms-of-service|cancellation-refund-policy|leaderboard|profile|account-deletion|account-data-deletion|my-enquiries|my-trips|documents|bills-invoices|wallet|points|wishlist|referrals|login|signup|invite)/?$",
+      "dest": "/index.html"
+    },
+    {
+      "src": "^/([^/]+)/?$",
+      "dest": "/api/package-seo?slug=$1"
+    },
     { "src": "/(.*)", "dest": "/index.html" }
   ],
   "headers": [

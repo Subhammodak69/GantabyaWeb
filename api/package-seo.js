@@ -1,0 +1,264 @@
+const API_URL = process.env.API_BASE_URL || "https://api.gantabyaa.in";
+const SITE_URL = "https://gantabyaa.com";
+const DEFAULT_IMAGE = `${SITE_URL}/gantabyaa_og.png`;
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function plainText(value) {
+  return String(value || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function packageDescription(pkg) {
+  const manualDescription = plainText(pkg.seo_description);
+  if (manualDescription) return manualDescription.slice(0, 500);
+  const description = plainText(pkg.description);
+  if (description) return description.slice(0, 320);
+  const destination = plainText(pkg.destination);
+  return `${pkg.title} tour package${destination ? ` in ${destination}` : ""}. Explore package details, pricing and upcoming departures with Gantabyaa.`;
+}
+
+function replaceMeta(html, attribute, name, content) {
+  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const matcher = new RegExp(`<meta\\s+${attribute}=["']${escapedName}["'][^>]*>`, "i");
+  const replacement = `<meta ${attribute}="${escapeHtml(name)}" content="${escapeHtml(content)}" />`;
+  return html.replace(matcher, replacement);
+}
+
+function upcomingDepartures(items) {
+  const today = new Date();
+  const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  return (Array.isArray(items) ? items : [])
+    .filter((item) => String(item.departure_date || item.date || "").slice(0, 10) >= todayString)
+    .sort((left, right) => String(left.departure_date || left.date).localeCompare(String(right.departure_date || right.date)));
+}
+
+function packageSchema(pkg, variant, details, departures, description, canonical) {
+  const price = Number(variant.selling_price ?? variant.starting_price ?? variant.price);
+  const nextDeparture = departures[0];
+  const hasSeatData = departures.length > 0 && departures.every((item) => item.available_seats != null);
+  const anySeatsAvailable = departures.some((item) => Number(item.available_seats) > 0);
+  const offer = Number.isFinite(price) && price > 0 ? {
+    "@type": "Offer",
+    url: canonical,
+    priceCurrency: variant.currency || "INR",
+    price,
+    description: `${variant.pricing_basis || "Per person"}${variant.occupancy_type ? `, ${variant.occupancy_type}` : ""}`,
+    ...(nextDeparture ? { validFrom: nextDeparture.departure_date || nextDeparture.date } : {}),
+    ...(hasSeatData ? {
+      availability: anySeatsAvailable
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      inventoryLevel: {
+        "@type": "QuantitativeValue",
+        value: departures.reduce((total, item) => total + Number(item.available_seats || 0), 0),
+      },
+    } : {}),
+    seller: { "@id": `${SITE_URL}/#organization` },
+  } : null;
+  const faqs = Array.isArray(details.faqs) ? details.faqs.filter((item) => item?.question && item?.answer) : [];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "Gantabyaa",
+        url: `${SITE_URL}/`,
+      },
+      {
+        "@type": "Product",
+        name: pkg.title,
+        description,
+        ...(pkg.tour_code ? { sku: pkg.tour_code } : {}),
+        ...(variant.banner?.image ? { image: [variant.banner.image] } : {}),
+        category: `${pkg.type === "DOMESTIC" ? "Domestic" : "International"} tour package`,
+        brand: { "@id": `${SITE_URL}/#organization` },
+        ...(offer ? { offers: offer } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Holidays", item: `${SITE_URL}/tours` },
+          { "@type": "ListItem", position: 3, name: pkg.title, item: canonical },
+        ],
+      },
+      ...(faqs.length ? [{
+        "@type": "FAQPage",
+        mainEntity: faqs.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }] : []),
+    ],
+  };
+}
+
+function renderPackageContent(pkg, variant, details, departures, description) {
+  const price = Number(variant.selling_price ?? variant.starting_price ?? variant.price);
+  const priceText = Number.isFinite(price) && price > 0
+    ? new Intl.NumberFormat("en-IN", { style: "currency", currency: variant.currency || "INR", maximumFractionDigits: 0 }).format(price)
+    : "Price on request";
+  const exclusions = Array.isArray(details.exclusions) ? details.exclusions : [];
+  const memories = Array.isArray(details.travel_memories) ? details.travel_memories : [];
+  const faqs = Array.isArray(details.faqs) ? details.faqs : [];
+  const image = variant.banner?.image || DEFAULT_IMAGE;
+  const imageAlt = variant.banner?.image_alt || pkg.title;
+  const departureMarkup = departures.length
+    ? `<ul>${departures.map((item) => {
+      const date = item.departure_date || item.date;
+      const seats = item.available_seats == null
+        ? "Seat availability on enquiry"
+        : `${escapeHtml(item.available_seats)} of ${escapeHtml(item.total_seats ?? "—")} seats available`;
+      return `<li><time datetime="${escapeHtml(String(date).slice(0, 10))}">${escapeHtml(date)}</time> — ${seats}</li>`;
+    }).join("")}</ul>`
+    : "<p>No upcoming departures have been published yet.</p>";
+  const memoryMarkup = memories.map((item) => (
+    `<figure><img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.alt || "")}" loading="lazy" /><figcaption>${escapeHtml(item.caption || "")}</figcaption></figure>`
+  )).join("");
+  const faqMarkup = faqs.map((item) => (
+    `<details><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`
+  )).join("");
+
+  return `<main style="max-width:72rem;margin:2rem auto;padding:0 1rem;font-family:Arial,sans-serif;line-height:1.6;color:#172033">
+    <article>
+      <img src="${escapeHtml(image)}" alt="${escapeHtml(imageAlt)}" style="width:100%;max-height:28rem;object-fit:cover" />
+      <h1>${escapeHtml(pkg.title)}</h1>
+      ${pkg.destination ? `<p>${escapeHtml(pkg.destination)}</p>` : ""}
+      <p>${escapeHtml(description)}</p>
+      <section><h2>Package price</h2><p>${escapeHtml(priceText)} / ${escapeHtml(variant.pricing_basis || "Per person")}</p><p>Occupancy: ${escapeHtml(variant.occupancy_type || "Twin sharing")}</p>
+        ${exclusions.length ? `<p>Price exclusions: ${exclusions.map(escapeHtml).join(" · ")}</p>` : ""}
+      </section>
+      <section><h2>Upcoming departures and seat availability</h2>${departureMarkup}</section>
+      ${details.brochure_url ? `<p><a href="${escapeHtml(details.brochure_url)}">Download PDF brochure</a></p>` : ""}
+      ${memoryMarkup ? `<section><h2>Travel Memories - Our Guests, Our Pride</h2>${memoryMarkup}</section>` : ""}
+      ${faqMarkup ? `<section><h2>Frequently Asked Questions</h2>${faqMarkup}</section>` : ""}
+    </article>
+  </main>`;
+}
+
+async function fetchJson(url) {
+  const response = await fetch(url, { headers: { Accept: "application/json" } });
+  if (response.status === 404) return { status: 404, data: null };
+  if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+  const payload = await response.json();
+  return { status: response.status, data: payload?.data ?? payload };
+}
+
+function renderPackageHtml(shell, pkg, variant, details, slug) {
+  const title = plainText(pkg.seo_title) || `${plainText(pkg.title)} Tour Package | Gantabyaa`;
+  const description = packageDescription(pkg);
+  const canonical = `${SITE_URL}/${encodeURIComponent(slug)}`;
+  const image = variant.banner?.image || DEFAULT_IMAGE;
+  const imageAlt = variant.banner?.image_alt || pkg.title;
+  const departures = upcomingDepartures(details.departure_dates || variant.departure_dates);
+  let html = shell.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  html = replaceMeta(html, "name", "description", description);
+  html = replaceMeta(html, "property", "og:title", title);
+  html = replaceMeta(html, "property", "og:description", description);
+  html = replaceMeta(html, "property", "og:url", canonical);
+  html = replaceMeta(html, "property", "og:image", image);
+  html = replaceMeta(html, "property", "og:image:alt", imageAlt);
+  html = replaceMeta(html, "name", "twitter:title", title);
+  html = replaceMeta(html, "name", "twitter:description", description);
+  html = replaceMeta(html, "name", "twitter:image", image);
+  html = replaceMeta(html, "name", "twitter:image:alt", imageAlt);
+  html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${escapeHtml(canonical)}" />`);
+  const structuredData = JSON.stringify(packageSchema(pkg, variant, details, departures, description, canonical))
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+  html = html.replace("</head>", `<script type="application/ld+json" data-seo-schema="true">${structuredData}</script></head>`);
+  const content = renderPackageContent(pkg, variant, details, departures, description);
+  return html.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
+}
+
+function allowedShellHost(request) {
+  const forwardedHost = String(request.headers["x-forwarded-host"] || request.headers.host || "");
+  const host = forwardedHost.split(",")[0].trim().toLowerCase();
+  return host === "gantabyaa.com" || host === "www.gantabyaa.com" || host.endsWith(".vercel.app")
+    ? `https://${host}`
+    : SITE_URL;
+}
+
+async function sendShell(request, response, statusCode) {
+  const origin = allowedShellHost(request);
+  const shellResponse = await fetch(`${origin}/index.html`, { headers: { Accept: "text/html" } });
+  if (!shellResponse.ok) throw new Error(`Could not load the application shell (${shellResponse.status})`);
+  response.statusCode = statusCode;
+  response.setHeader("Content-Type", "text/html; charset=utf-8");
+  response.setHeader("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+  response.end(request.method === "HEAD" ? "" : await shellResponse.text());
+}
+
+module.exports = async function packageSeoHandler(request, response) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    response.setHeader("Allow", "GET, HEAD");
+    response.statusCode = 405;
+    response.end("Method not allowed");
+    return;
+  }
+
+  const rawSlug = request.query?.slug;
+  const slug = Array.isArray(rawSlug) ? rawSlug[0] : rawSlug;
+  if (!slug) {
+    await sendShell(request, response, 404);
+    return;
+  }
+
+  try {
+    const encodedSlug = encodeURIComponent(String(slug));
+    const redirect = await fetchJson(`${API_URL}/api/v1/tour-packages/slug-redirect/${encodedSlug}`);
+    if (redirect.status === 200 && redirect.data?.slug && redirect.data.slug !== slug) {
+      response.statusCode = 301;
+      response.setHeader("Location", `${SITE_URL}/${encodeURIComponent(redirect.data.slug)}`);
+      response.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      response.end();
+      return;
+    }
+
+    const packageResponse = await fetchJson(`${API_URL}/api/v1/tour-packages/${encodedSlug}`);
+    if (packageResponse.status === 404) {
+      await sendShell(request, response, 404);
+      return;
+    }
+    const pkg = packageResponse.data?.package || packageResponse.data;
+    const variant = pkg.default_variant || {};
+    let details = variant;
+    if (variant.slug) {
+      const detailResponse = await fetchJson(
+        `${API_URL}/api/v1/tour-packages/${encodedSlug}/variants/${encodeURIComponent(variant.slug)}/details`
+      );
+      if (detailResponse.status === 200) details = { ...variant, ...detailResponse.data };
+    }
+
+    const origin = allowedShellHost(request);
+    const shellResponse = await fetch(`${origin}/index.html`, { headers: { Accept: "text/html" } });
+    if (!shellResponse.ok) throw new Error(`Could not load the application shell (${shellResponse.status})`);
+    const html = renderPackageHtml(
+      await shellResponse.text(),
+      pkg,
+      variant,
+      details,
+      pkg.slug || String(slug),
+    );
+    response.statusCode = 200;
+    response.setHeader("Content-Type", "text/html; charset=utf-8");
+    response.setHeader("Cache-Control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
+    response.end(request.method === "HEAD" ? "" : html);
+  } catch (error) {
+    console.error("Could not render tour package HTML", error);
+    response.statusCode = 502;
+    response.setHeader("Content-Type", "text/plain; charset=utf-8");
+    response.end("Tour package page could not be rendered.");
+  }
+};
