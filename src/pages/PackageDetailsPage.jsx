@@ -41,16 +41,23 @@ function formatMetaDescription(value) {
   return `${description.slice(0, wordEnd > 0 ? wordEnd : maxLength - 3).trimEnd()}...`;
 }
 
-function formatPricingBasis(basis = "Per person", occupancy = "Twin sharing") {
-  const normalizedBasis = String(basis || "Per person").trim();
-  const occupancyText = String(occupancy || "Twin sharing").trim();
-  const normalizedOccupancy = occupancyText.toLowerCase().replace(/\s+/g, "-");
-  if (normalizedBasis.toLowerCase() === "per person") {
-    return `Per person on a ${normalizedOccupancy} basis`;
-  }
-  return normalizedOccupancy
-    ? `${normalizedBasis} (${occupancyText})`
-    : normalizedBasis;
+function normalizePersonPricing(value = []) {
+  if (!Array.isArray(value)) return [];
+  const unique = new Map();
+  value.forEach((row) => {
+    const persons = Number(row?.persons);
+    const sellingPrice = Number(row?.selling_price);
+    const listPrice = Number(row?.list_price);
+    if (persons >= 1) {
+      unique.set(persons, {
+        persons,
+        occupancy_type: String(row?.occupancy_type || "Twin sharing").trim() || "Twin sharing",
+        selling_price: Number.isFinite(sellingPrice) ? sellingPrice : 0,
+        list_price: Number.isFinite(listPrice) ? listPrice : 0,
+      });
+    }
+  });
+  return [...unique.values()].sort((left, right) => left.persons - right.persons);
 }
 
 function concisePricingExclusions(exclusions = []) {
@@ -70,6 +77,79 @@ function formatDepartureDate(value) {
   const date = new Date(`${String(value).slice(0, 10)}T00:00:00`);
   if (Number.isNaN(date.getTime())) return String(value);
   return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function PackageDetailsSkeleton() {
+  return (
+    <main className="min-h-screen bg-slate-50" role="status" aria-label="Loading tour package details">
+      <div className="h-10 bg-slate-100" />
+      <section className="relative min-h-[470px] overflow-hidden bg-slate-200">
+        <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-slate-300 via-slate-200 to-slate-300" />
+        <div className="relative z-10 mx-auto flex min-h-[470px] w-full max-w-7xl items-end px-4 pb-12 sm:px-6">
+          <div className="w-full max-w-3xl animate-pulse">
+            <div className="flex gap-2">
+              <div className="h-6 w-24 rounded-md bg-white/70" />
+              <div className="h-6 w-28 rounded-md bg-white/70" />
+              <div className="h-6 w-20 rounded-md bg-white/70" />
+            </div>
+            <div className="mt-5 h-10 max-w-2xl rounded-lg bg-white/70" />
+            <div className="mt-3 h-10 max-w-xl rounded-lg bg-white/70" />
+            <div className="mt-5 h-5 w-56 rounded-md bg-white/60" />
+            <div className="mt-5 h-8 w-44 rounded-md bg-white/70" />
+            <div className="mt-7 flex gap-3">
+              <div className="h-11 w-28 rounded-xl bg-white/70" />
+              <div className="h-11 w-36 rounded-xl bg-white/60" />
+              <div className="h-11 w-28 rounded-xl bg-white/60" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-slate-200 bg-white py-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 sm:px-6 sm:grid-cols-4">
+          {[0, 1, 2, 3].map((item) => (
+            <div key={item} className="animate-pulse">
+              <div className="h-3 w-20 rounded bg-slate-200" />
+              <div className="mt-2 h-4 w-28 max-w-full rounded bg-slate-100" />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <div className="animate-pulse">
+          <div className="h-3 w-28 rounded bg-slate-200" />
+          <div className="mt-2 h-7 w-72 max-w-full rounded bg-slate-200" />
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((item) => (
+            <div key={item} className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white p-4">
+              <div className="h-4 w-24 rounded bg-slate-200" />
+              <div className="mt-3 h-3 w-32 rounded bg-slate-100" />
+              <div className="mt-5 h-7 w-28 rounded bg-slate-200" />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="card p-6 sm:p-8">
+            <div className="animate-pulse">
+              <div className="h-3 w-24 rounded bg-slate-200" />
+              <div className="mt-3 h-7 w-52 rounded bg-slate-200" />
+              {[0, 1, 2, 3].map((line) => (
+                <div key={line} className="mt-3 h-4 rounded bg-slate-100" style={{ width: `${92 - line * 8}%` }} />
+              ))}
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-2xl bg-slate-200">
+            <div className="h-64 animate-pulse bg-gradient-to-b from-slate-200 to-slate-300" />
+          </div>
+        </div>
+      </section>
+    </main>
+  );
 }
 
 export default function PackageDetailsPage() {
@@ -232,14 +312,7 @@ export default function PackageDetailsPage() {
   }, [isMember, pack?.slug, id]);
 
   if (loading) {
-    return (
-      <div className="grid min-h-[60vh] place-items-center bg-slate-50 px-4">
-        <div className="text-center">
-          <LoaderCircle size={36} className="mx-auto animate-spin text-primary" />
-          <h2 className="mt-4 font-display text-xl font-bold text-navy">Loading package details...</h2>
-        </div>
-      </div>
-    );
+    return <PackageDetailsSkeleton />;
   }
 
   if (error || !pack) {
@@ -257,10 +330,26 @@ export default function PackageDetailsPage() {
   }
 
   const active = variant || pack.seasons?.[selected] || {};
-  const activeSellingPrice = active.selling_price ?? active.starting_price ?? active.price ?? pack.price;
+  const normalizedPersonPricing = normalizePersonPricing(active.person_pricing);
+  const personPricing = normalizedPersonPricing.some((row) => row.persons === 1)
+    ? normalizedPersonPricing
+    : [
+      {
+        persons: 1,
+        occupancy_type: active.occupancy_type || "Twin sharing",
+        list_price: Number(active.list_price) || 0,
+        selling_price: Number(active.selling_price ?? active.starting_price ?? active.price) || 0,
+      },
+      ...normalizedPersonPricing,
+    ].filter((row) => Number(row.selling_price) > 0 || Number(row.list_price) > 0);
+  const startingPersonPrice = personPricing.find((row) => Number(row.selling_price) > 0);
+  const activeSellingPrice = startingPersonPrice?.selling_price
+    ?? active.selling_price
+    ?? active.starting_price
+    ?? active.price
+    ?? pack.price;
   const activePriceLabel = formatPrice(activeSellingPrice, active.currency || pack.currency);
-  const activeListPriceLabel = formatPrice(active.list_price, active.currency || pack.currency);
-  const pricingBasisText = formatPricingBasis(active.pricing_basis, active.occupancy_type);
+  const activeListPriceLabel = formatPrice(startingPersonPrice?.list_price || active.list_price, active.currency || pack.currency);
   const pricingExclusionsText = concisePricingExclusions(active.exclusions || [])
     || (active.exclusions?.length ? `Price exclusions: ${active.exclusions.join(" · ")}` : "");
   const today = new Date();
@@ -270,7 +359,7 @@ export default function PackageDetailsPage() {
     .sort((left, right) => String(left.departure_date || left.date).localeCompare(String(right.departure_date || right.date)));
   const showActiveDiscount = activePriceLabel
     && activeListPriceLabel
-    && Number(active.list_price) > Number(activeSellingPrice);
+    && Number(startingPersonPrice?.list_price || active.list_price) > Number(activeSellingPrice);
   const seoTitle = packageSeoTitle(pack);
   const seoDescriptionSource = pack.seo_description?.trim()
     || pack.description
@@ -287,7 +376,7 @@ export default function PackageDetailsPage() {
       url: `https://gantabyaa.com/${encodeURIComponent(pack.slug || id)}/`,
       priceCurrency: active.currency || pack.currency || "INR",
       price,
-      description: `${pricingBasisText}${concisePricingExclusions(active.exclusions || []) ? `. ${concisePricingExclusions(active.exclusions || [])}` : ""}`,
+      description: `People-based package pricing${concisePricingExclusions(active.exclusions || []) ? `. ${concisePricingExclusions(active.exclusions || [])}` : ""}`,
       ...(nextDeparture ? { validFrom: nextDeparture.departure_date || nextDeparture.date } : {}),
       ...(hasSeatData ? {
         availability: anySeatsAvailable
@@ -520,7 +609,7 @@ export default function PackageDetailsPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-white/70">Recommended price</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/70">Starting price</span>
             <span className="font-display text-xl font-extrabold text-white">
               {activePriceLabel || "Price on request"}
             </span>
@@ -528,44 +617,11 @@ export default function PackageDetailsPage() {
               <span className="text-sm font-medium text-white/60 line-through">{activeListPriceLabel}</span>
             )}
           </div>
-          <p className="mt-1 text-xs font-medium text-white/75">
-            {pricingBasisText}.
-          </p>
           {pricingExclusionsText && (
             <p className="mt-1 max-w-3xl text-xs leading-5 text-white/75">
               {pricingExclusionsText}
             </p>
           )}
-
-          <div className="mt-4 max-w-4xl">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-white/65">Upcoming departures and seats</p>
-            {upcomingDepartures.length ? (
-              <div className="mt-2 flex flex-wrap gap-2">
-                {upcomingDepartures.slice(0, 3).map((departure, index) => (
-                  <button
-                    key={departure.id || departure.departure_date || departure.date || index}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDepartureDate(departure);
-                      setDateModalOpen(true);
-                    }}
-                    className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-left text-xs backdrop-blur transition hover:bg-white/20"
-                  >
-                    <span className="block font-semibold text-white">{formatDepartureDate(departure.departure_date || departure.date)}</span>
-                    <span className="mt-0.5 block text-white/75">
-                      {departure.available_seats == null
-                        ? "Seat availability on enquiry"
-                        : departure.available_seats > 0
-                          ? `${departure.available_seats} of ${departure.total_seats ?? "—"} seats available`
-                          : "Sold out"}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-1 text-xs text-white/70">No upcoming departures have been published yet.</p>
-            )}
-          </div>
 
           {/* Action Buttons in Hero */}
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -643,6 +699,105 @@ export default function PackageDetailsPage() {
         </div>
       </section>
 
+      {personPricing.length > 0 && (
+        <section className="border-b border-slate-200 bg-slate-50/70">
+          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="eyebrow">Flexible Package Pricing</p>
+                <h2 className="section-title text-xl sm:text-2xl">Price by number of people</h2>
+              </div>
+              <p className="text-xs text-slate-500">Select the option that matches your travelers</p>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {personPricing.map((row) => {
+                const sellingLabel = formatPrice(row.selling_price, active.currency || pack.currency);
+                const listLabel = formatPrice(row.list_price, active.currency || pack.currency);
+                return (
+                  <div key={row.persons} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-bold text-navy">
+                          {row.persons} {row.persons === 1 ? "person" : "people"}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-500">{row.occupancy_type}</p>
+                      </div>
+                      {row.persons === 1 && (
+                        <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase text-primary">
+                          Solo
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-baseline gap-2">
+                      <span className="text-xl font-extrabold text-navy">
+                        {sellingLabel || "Price on request"}
+                      </span>
+                      {listLabel && Number(row.list_price) > Number(row.selling_price) && (
+                        <span className="text-sm text-slate-400 line-through">{listLabel}</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {upcomingDepartures.length > 0 && (
+        <section className="border-b border-slate-200 bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+            <div>
+              <p className="eyebrow">Available Dates</p>
+              <h2 className="section-title text-xl sm:text-2xl">Upcoming Departures</h2>
+              <p className="mt-1 text-xs text-slate-500">Tap a departure date to view seat availability</p>
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {upcomingDepartures.map((departure, index) => {
+                const availableSeats = departure.available_seats;
+                const isSoldOut = availableSeats !== undefined && availableSeats !== null && Number(availableSeats) <= 0;
+                const isFewSeats = availableSeats !== undefined && availableSeats !== null && Number(availableSeats) > 0 && Number(availableSeats) <= 5;
+                const dateText = departure.departure_date || departure.date || departure;
+                return (
+                  <button
+                    key={departure.id || index}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDepartureDate(departure);
+                      setDateModalOpen(true);
+                    }}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-primary-100 bg-primary-50/40 p-4 text-left shadow-sm transition hover:border-primary hover:bg-white"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-lg">📅</span>
+                      <div>
+                        <p className="text-xs font-bold text-navy">{formatDepartureDate(dateText)}</p>
+                        {departure.return_date && (
+                          <p className="mt-0.5 text-[10px] font-medium text-slate-400">Return: {departure.return_date}</p>
+                        )}
+                      </div>
+                    </div>
+                    {availableSeats !== undefined && availableSeats !== null ? (
+                      <span className={`rounded-full px-2 py-1 text-[10px] font-extrabold ${
+                        isSoldOut
+                          ? "bg-rose-100 text-rose-600"
+                          : isFewSeats
+                            ? "bg-amber-100 text-amber-700"
+                            : "bg-emerald-100 text-emerald-700"
+                      }`}>
+                        {isSoldOut ? "Sold Out" : `${availableSeats}${departure.total_seats ? ` / ${departure.total_seats}` : ""} seats`}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-bold text-primary">View Seats →</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Variants Selector */}
       {pack.seasons?.length > 1 && (
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -682,7 +837,7 @@ export default function PackageDetailsPage() {
                       {formatPrice(option.list_price, option.currency || "INR")}
                     </span>
                   )}
-                  <span className="text-[10px] text-slate-400">per person</span>
+                  <span className="text-[10px] text-slate-400">traveler pricing</span>
                 </div>
               </button>
             ))}
@@ -882,75 +1037,6 @@ export default function PackageDetailsPage() {
           </div>
         )}
       </section>
-
-      {/* Upcoming Departure Dates */}
-      {upcomingDepartures.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          {/* NOTE: Using a plain div instead of .card to avoid hover transform (-translate-y-1)
-               which on mobile browsers cancels the tap/click before the modal can open */}
-          <div className="overflow-hidden rounded-xl border border-primary-100 bg-primary-50/50 p-6 shadow-card">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="eyebrow">Available Dates</p>
-                <h2 className="section-title text-xl sm:text-2xl mb-1">Upcoming Departures</h2>
-                <p className="text-xs text-slate-500">Tap any departure date to view seat availability & details</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-              {upcomingDepartures.map((d, i) => {
-                const isSoldOut = d.available_seats !== undefined && d.available_seats <= 0;
-                const isFewSeats = d.available_seats !== undefined && d.available_seats > 0 && d.available_seats <= 5;
-                const dateText = d.departure_date || d.date || d;
-                return (
-                  <button
-                    key={d.id || i}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedDepartureDate(d);
-                      setDateModalOpen(true);
-                    }}
-                    style={{ touchAction: "manipulation" }}
-                    className="flex items-center justify-between gap-3 p-3 rounded-xl border border-primary-200/80 bg-white shadow-sm active:bg-primary-50 active:border-primary transition-colors text-left group"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-lg">📅</span>
-                      <div>
-                        <p className="text-xs font-bold text-navy group-active:text-primary transition-colors">
-                          {formatDepartureDate(dateText)}
-                        </p>
-                        {d.return_date && (
-                          <p className="text-[10px] text-slate-400 font-medium">Return: {d.return_date}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      {d.available_seats !== undefined ? (
-                        <div>
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                              isSoldOut
-                                ? "bg-rose-100 text-rose-600"
-                                : isFewSeats
-                                ? "bg-amber-100 text-amber-700 animate-pulse"
-                                : "bg-emerald-100 text-emerald-700"
-                            }`}
-                          >
-                            {isSoldOut ? "Sold Out" : `${d.available_seats} ${d.total_seats ? `/ ${d.total_seats}` : ""} seats`}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-[11px] font-bold text-primary">View Seats →</span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
 
       {active.travel_memories?.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6" aria-labelledby="travel-memories-heading">
