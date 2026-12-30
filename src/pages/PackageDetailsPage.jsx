@@ -3,12 +3,14 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import { useTravel } from "../contexts/TravelContext";
 import usePackages from "../hooks/usePackages";
 import Seo from "../components/Seo";
-import { addToWishlist, checkReviewEligibility, fetchReviews, fetchRulesRegulations, fetchVariant, removeFromWishlist, submitReview, trackVisitorEvent, updateReview } from "../api";
+import { addToWishlist, checkReviewEligibility, fetchRecommendedPackages, fetchReviews, fetchRulesRegulations, fetchVariant, removeFromWishlist, submitReview, trackVisitorEvent, updateReview } from "../api";
 import {
   Heart, LoaderCircle, MapPin, Clock, Check, X as CloseIcon,
-  Video, Image as ImageIcon, MessageCircle, Share2, ChevronDown, ChevronUp
+  Video, Image as ImageIcon, MessageCircle, Share2, CalendarDays, ChevronDown,
+  Route, Tag, CircleCheck, Users, Star
 } from "lucide-react";
 import PackageGallery from "../components/PackageGallery";
+import PackageCard from "../components/PackageCard";
 import Reviews from "../components/Reviews";
 import CustomSelect from "../components/CustomSelect";
 import DepartureDateModal from "../components/DepartureDateModal";
@@ -151,6 +153,31 @@ function PackageDetailsSkeleton() {
     </main>
   );
 }
+// If your site header is fixed/sticky, change these to its height (e.g. "top-16" / "lg:top-32").
+const SECTION_NAV_TOP = "top-0";
+
+const SECTION_SCROLL_OFFSET = "scroll-mt-20";
+const DEPARTURES_PREVIEW_COUNT = 6;
+
+function SectionCard({ id, eyebrow, title, action, children }) {
+  const headingId = id ? `${id}-heading` : undefined;
+  return (
+    <section
+      id={id}
+      aria-labelledby={headingId}
+      className={`${SECTION_SCROLL_OFFSET} rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7`}
+    >
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">{eyebrow}</p>
+          <h2 id={headingId} className="section-title text-xl sm:text-2xl">{title}</h2>
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
 
 export default function PackageDetailsPage() {
   const { id } = useParams();
@@ -171,9 +198,14 @@ export default function PackageDetailsPage() {
   const [eligibilityLoading, setEligibilityLoading] = useState(false);
   const [wishlistState, setWishlistState] = useState("idle");
   const [openItineraryDays, setOpenItineraryDays] = useState({});
+  const [showAllDates, setShowAllDates] = useState(false);
   const [selectedDepartureDate, setSelectedDepartureDate] = useState(null);
   const [dateModalOpen, setDateModalOpen] = useState(false);
   const [shareNotice, setShareNotice] = useState("");
+  const [recommendedPackages, setRecommendedPackages] = useState([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(false);
+  const [recommendationsError, setRecommendationsError] = useState("");
+  const [recommendationsRetry, setRecommendationsRetry] = useState(0);
   const trackedPackageId = pack?.id || id;
   const trackedPackageSlug = pack?.slug || id;
   const hasLoadedPackage = Boolean(pack);
@@ -192,8 +224,36 @@ export default function PackageDetailsPage() {
   }, [hasLoadedPackage, trackedPackageId, trackedPackageSlug]);
 
   useEffect(() => {
+    if (!pack?.slug) return undefined;
+
+    let cancelled = false;
+    setRecommendationsLoading(true);
+    setRecommendationsError("");
+    fetchRecommendedPackages({ currentSlug: pack.slug, limit: 6 })
+      .then((items) => {
+        if (!cancelled) setRecommendedPackages(items);
+      })
+      .catch((requestError) => {
+        if (!cancelled) {
+          setRecommendedPackages([]);
+          setRecommendationsError(requestError.message || "Recommendations could not be loaded.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setRecommendationsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pack?.slug, recommendationsRetry]);
+
+  useEffect(() => {
     if (pack) {
+      setSelected(0);
       setVariant(pack.seasons?.[0] || null);
+      setOpenItineraryDays({});
+      setShowAllDates(false);
       setSelectedDepartureDate(null);
       setShowBannerVideo(false);
       setWishlistState(pack.is_wishlist ? "added" : "idle");
@@ -482,6 +542,8 @@ export default function PackageDetailsPage() {
     setSelected(index);
     setSelectedDepartureDate(null);
     setShowBannerVideo(false);
+    setOpenItineraryDays({});
+    setShowAllDates(false);
     const option = pack.seasons[index];
     const variantKey = option.slug || option.variant_slug || option.key || option.id;
     if (variantKey) {
@@ -495,11 +557,26 @@ export default function PackageDetailsPage() {
     }
   };
 
+  // Day 1 starts open, the rest start closed.
+  const isDayOpen = (idx) => openItineraryDays[idx] ?? idx === 0;
+  const itinerary = active.itinerary || [];
+  const allDaysOpen = itinerary.every((_, idx) => isDayOpen(idx));
+
   const toggleItineraryDay = (idx) => {
-    setOpenItineraryDays((prev) => {
-      const isOpen = prev[idx] ?? true;
-      return { ...prev, [idx]: !isOpen };
-    });
+    setOpenItineraryDays((prev) => ({ ...prev, [idx]: !(prev[idx] ?? idx === 0) }));
+  };
+
+  const toggleAllDays = () => {
+    setOpenItineraryDays(Object.fromEntries(itinerary.map((_, idx) => [idx, !allDaysOpen])));
+  };
+
+  const scrollToElement = (elementId) => {
+    document.getElementById(elementId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const jumpToDay = (idx) => {
+    setOpenItineraryDays((prev) => ({ ...prev, [idx]: true }));
+    scrollToElement(`itinerary-day-${idx + 1}`);
   };
 
   const handleSubmitReview = async (event) => {
@@ -532,6 +609,34 @@ export default function PackageDetailsPage() {
       setReviewState({ loading: false, message: "", error: err.message || "Could not submit your review." });
     }
   };
+
+  const currency = active.currency || pack.currency;
+  const visibleDepartures = showAllDates ? upcomingDepartures : upcomingDepartures.slice(0, DEPARTURES_PREVIEW_COUNT);
+  const selectedDateText = selectedDepartureDate
+    ? formatDepartureDate(selectedDepartureDate.departure_date || selectedDepartureDate.date || selectedDepartureDate)
+    : "";
+
+  const sectionLinks = [
+    { id: "overview", label: "Overview" },
+    (personPricing.length > 0 || upcomingDepartures.length > 0) && { id: "pricing", label: "Dates & Price" },
+    itinerary.length > 0 && { id: "itinerary", label: "Itinerary" },
+    { id: "inclusions", label: "Inclusions" },
+    { id: "rules", label: "Rules" },
+    active.faqs?.length > 0 && { id: "faqs", label: "FAQs" },
+    { id: "reviews", label: "Reviews" },
+  ].filter(Boolean);
+
+  const quickFacts = [
+    { icon: Route, label: "Route", value: route || "Customized Route" },
+    { icon: Clock, label: "Duration", value: active.duration || "Multi-Day Journey" },
+    { icon: CircleCheck, label: "Availability", value: active.availability || "Available for Booking" },
+    { icon: Tag, label: "Season / Category", value: active.season_name || pack.type || "All Seasons" },
+  ];
+
+  const inclusionLists = [
+    { title: "What's Included", items: active.inclusions, Icon: Check, tone: "bg-emerald-50/60 border-emerald-100", icon: "text-success", empty: "No inclusion details found yet." },
+    { title: "What's Not Included", items: active.exclusions, Icon: CloseIcon, tone: "bg-rose-50/60 border-rose-100", icon: "text-rose-500", empty: "No exclusion details found yet." },
+  ];
 
   return (
     <div className="bg-slate-50 pb-28">
@@ -675,382 +780,333 @@ export default function PackageDetailsPage() {
         </div>
       </section>
 
-      {/* Info Strip */}
-      <section className="border-b border-slate-200 bg-white py-4 shadow-sm">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Route Highlights</p>
-              <p className="mt-0.5 text-xs font-semibold text-navy line-clamp-1">{route || "Customized Route"}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Duration</p>
-              <p className="mt-0.5 text-xs font-semibold text-navy">{active.duration || "Multi-Day Journey"}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Availability</p>
-              <p className="mt-0.5 text-xs font-semibold text-success">{active.availability || "Available for Booking"}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Season / Category</p>
-              <p className="mt-0.5 text-xs font-semibold text-navy">{active.season_name || pack.type || "All Seasons"}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {personPricing.length > 0 && (
-        <section className="border-b border-slate-200 bg-slate-50/70">
-          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="eyebrow">Flexible Package Pricing</p>
-                <h2 className="section-title text-xl sm:text-2xl">Price by number of people</h2>
-              </div>
-              <p className="text-xs text-slate-500">Select the option that matches your travelers</p>
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {personPricing.map((row) => {
-                const sellingLabel = formatPrice(row.selling_price, active.currency || pack.currency);
-                const listLabel = formatPrice(row.list_price, active.currency || pack.currency);
-                return (
-                  <div key={row.persons} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-bold text-navy">
-                          {row.persons} {row.persons === 1 ? "person" : "people"}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-500">{row.occupancy_type}</p>
-                      </div>
-                      {row.persons === 1 && (
-                        <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase text-primary">
-                          Solo
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                      <span className="text-xl font-extrabold text-navy">
-                        {sellingLabel || "Price on request"}
-                      </span>
-                      {listLabel && Number(row.list_price) > Number(row.selling_price) && (
-                        <span className="text-sm text-slate-400 line-through">{listLabel}</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {upcomingDepartures.length > 0 && (
-        <section className="border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-            <div>
-              <p className="eyebrow">Available Dates</p>
-              <h2 className="section-title text-xl sm:text-2xl">Upcoming Departures</h2>
-              <p className="mt-1 text-xs text-slate-500">Tap a departure date to view seat availability</p>
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {upcomingDepartures.map((departure, index) => {
-                const availableSeats = departure.available_seats;
-                const isSoldOut = availableSeats !== undefined && availableSeats !== null && Number(availableSeats) <= 0;
-                const isFewSeats = availableSeats !== undefined && availableSeats !== null && Number(availableSeats) > 0 && Number(availableSeats) <= 5;
-                const dateText = departure.departure_date || departure.date || departure;
-                return (
-                  <button
-                    key={departure.id || index}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDepartureDate(departure);
-                      setDateModalOpen(true);
-                    }}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-primary-100 bg-primary-50/40 p-4 text-left shadow-sm transition hover:border-primary hover:bg-white"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-lg">📅</span>
-                      <div>
-                        <p className="text-xs font-bold text-navy">{formatDepartureDate(dateText)}</p>
-                        {departure.return_date && (
-                          <p className="mt-0.5 text-[10px] font-medium text-slate-400">Return: {departure.return_date}</p>
-                        )}
-                      </div>
-                    </div>
-                    {availableSeats !== undefined && availableSeats !== null ? (
-                      <span className={`rounded-full px-2 py-1 text-[10px] font-extrabold ${
-                        isSoldOut
-                          ? "bg-rose-100 text-rose-600"
-                          : isFewSeats
-                            ? "bg-amber-100 text-amber-700"
-                            : "bg-emerald-100 text-emerald-700"
-                      }`}>
-                        {isSoldOut ? "Sold Out" : `${availableSeats}${departure.total_seats ? ` / ${departure.total_seats}` : ""} seats`}
-                      </span>
-                    ) : (
-                      <span className="text-[11px] font-bold text-primary">View Seats →</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Variants Selector */}
-      {pack.seasons?.length > 1 && (
-        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <p className="eyebrow">Select Itinerary Variant</p>
-          <h2 className="section-title text-xl sm:text-2xl mb-4">Available Tour Options</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {pack.seasons.map((option, index) => (
-              <button
-                key={option.id || option.slug}
-                className={`card p-5 text-left transition-all ${
-                  index === selected
-                    ? "border-primary ring-2 ring-primary/20 bg-primary-50/30"
-                    : "border-slate-200 hover:border-primary-200"
-                }`}
-                onClick={() => chooseVariant(index)}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                    Option {index + 1}
-                  </span>
-                  {index === selected && (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
-                      Selected
-                    </span>
-                  )}
-                </div>
-                <h3 className="mt-1 font-display text-base font-bold text-navy">{option.season_name || option.name}</h3>
-                <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
-                  <span>{option.duration || ""}</span>
-                </div>
-                <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-sm font-bold text-navy">
-                    {formatPrice(option.selling_price ?? option.starting_price ?? option.price, option.currency || "INR") || "Price on request"}
-                  </span>
-                  {Number(option.list_price) > Number(option.selling_price ?? option.starting_price ?? option.price) && (
-                    <span className="text-xs text-slate-400 line-through">
-                      {formatPrice(option.list_price, option.currency || "INR")}
-                    </span>
-                  )}
-                  <span className="text-[10px] text-slate-400">traveler pricing</span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Overview & Highlights */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="card p-6 sm:p-8">
-            <p className="eyebrow">Tour Overview</p>
-            <h2 className="section-title text-xl sm:text-2xl mb-3">About This Holiday</h2>
-            <p className="text-sm leading-relaxed text-slate-600">
-              {pack.description || "Experience an unforgettable journey with thoughtfully curated accommodations, verified stays, dedicated tour guidance, and seamless transport."}
-            </p>
-
-            {/* Highlights */}
-            {active.highlights && active.highlights.length > 0 && (
-              <div className="mt-6 pt-6 border-t border-slate-100">
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-3">Tour Highlights</h3>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {active.highlights.map((h, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-slate-700">
-                      <span className="mt-0.5 grid h-4 w-4 flex-shrink-0 place-items-center rounded-full bg-primary-100 text-primary">
-                        ✓
-                      </span>
-                      <span>{typeof h === "string" ? h : h.text || h.title}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Quick Booking Action Card */}
-          <div className="card p-6 sm:p-8 bg-gradient-to-br from-navy to-navy-light text-white h-fit">
-            <span className="rounded bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-              Instant Enquiry
-            </span>
-            <h3 className="mt-2 font-display text-xl font-bold text-white">Book Your Trip Today</h3>
-            <p className="mt-1 text-xs text-white/70">
-              Have questions? Talk to our holiday experts on WhatsApp or submit a quick enquiry form.
-            </p>
-
-            <div className="mt-6 flex flex-col gap-3">
-              <button
-                onClick={handleShareEnquiry}
-                className="btn-whatsapp w-full justify-center rounded-xl py-3 text-sm font-bold"
-              >
-                <MessageCircle size={16} />
-                <span>Share Enquiry</span>
-              </button>
-              <button
-                onClick={handleCustomize}
-                className="btn-accent w-full justify-center rounded-xl py-3 text-sm font-bold"
-              >
-                Customise
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Gallery Section */}
       <PackageGallery pack={{ ...pack, gallery: active.gallery || pack.gallery || [] }} />
 
-      {/* Day by Day Itinerary */}
-      {active.itinerary && active.itinerary.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <p className="eyebrow">Detailed Schedule</p>
-          <h2 className="section-title text-xl sm:text-2xl mb-6">Day-by-Day Itinerary</h2>
+      {/* Quick facts */}
+      <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6" aria-label="Trip at a glance">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-sm lg:grid-cols-4">
+          {quickFacts.map(({ icon: Icon, label, value }) => (
+            <div key={label} className="flex items-start gap-3 bg-white p-4">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <Icon size={18} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</dt>
+                <dd className="mt-0.5 line-clamp-2 text-sm font-semibold text-navy" title={value}>{value}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-          <nav aria-label="Jump to itinerary day" className="mb-5 flex gap-2 overflow-x-auto pb-2">
-            {active.itinerary.map((day, idx) => (
-              <a
-                key={day.id || idx}
-                href={`#itinerary-day-${idx + 1}`}
-                aria-label={`Jump to day ${day.day || idx + 1}: ${day.title || "itinerary details"}`}
-                className="shrink-0 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-primary hover:text-primary"
-              >
-                Day {day.day || idx + 1}
-              </a>
-            ))}
-          </nav>
+      {/* Sticky section navigation */}
+      <nav aria-label="Package sections" className={`sticky ${SECTION_NAV_TOP} z-30 mt-5 border-y border-slate-200 bg-white/95 backdrop-blur`}>
+        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
+          {sectionLinks.map((link) => (
+            <button
+              key={link.id}
+              type="button"
+              onClick={() => scrollToElement(link.id)}
+              className="shrink-0 border-b-2 border-transparent px-3 py-3.5 text-sm font-semibold text-slate-600 transition hover:border-primary hover:text-primary"
+            >
+              {link.label}
+            </button>
+          ))}
+        </div>
+      </nav>
 
-          <div className="space-y-3">
-            {active.itinerary.map((day, idx) => {
-              const isOpen = openItineraryDays[idx] ?? true;
-              return (
-                <div key={day.id || idx} id={`itinerary-day-${idx + 1}`} className="card scroll-mt-24">
-                  <button
-                    onClick={() => toggleItineraryDay(idx)}
-                    className="flex w-full items-center justify-between gap-4 p-4 text-left font-bold text-navy transition hover:bg-slate-50 sm:p-5"
-                    aria-expanded={isOpen}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-xs font-bold text-white flex-shrink-0">
-                        D{day.day || idx + 1}
-                      </span>
-                      <span className="text-sm font-bold text-navy">{day.title || `Day ${day.day || idx + 1}`}</span>
-                    </div>
-                    {isOpen ? <ChevronUp size={18} className="text-slate-400" /> : <ChevronDown size={18} className="text-slate-400" />}
-                  </button>
-                  {isOpen && (
-                    <div className="ml-11 border-t border-slate-100 px-4 pb-5 pt-3 text-sm leading-7 text-slate-600 sm:px-5">
-                      {day.description || "Details for this day will be shared soon."}
-                    </div>
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+          {/* Variants come first: they change the price, dates and itinerary below */}
+          {pack.seasons?.length > 1 && (
+            <SectionCard id="options" eyebrow="Select Itinerary Variant" title="Available Tour Options">
+              <div className={`grid gap-3 sm:grid-cols-2 ${pack.seasons.length > 2 ? "lg:grid-cols-3" : ""}`}>
+                {pack.seasons.map((option, index) => {
+                  const isSelected = index === selected;
+                  const optionPrice = option.selling_price ?? option.starting_price ?? option.price;
+                  return (
+                    <button
+                      key={option.id || option.slug || index}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => chooseVariant(index)}
+                      className={`rounded-xl border-2 p-4 text-left transition ${
+                        isSelected ? "border-primary bg-primary-50/40" : "border-slate-200 hover:border-primary-200"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-display text-base font-bold leading-tight text-navy">{option.season_name || option.name}</h3>
+                        <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${isSelected ? "border-primary bg-primary text-white" : "border-slate-300"}`}>
+                          {isSelected && <Check size={12} aria-hidden="true" />}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">{option.duration || "Flexible dates"}</p>
+                      <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-lg font-extrabold text-navy">
+                          {formatPrice(optionPrice, option.currency || "INR") || "Price on request"}
+                        </span>
+                        {Number(option.list_price) > Number(optionPrice) && (
+                          <span className="text-xs text-slate-400 line-through">{formatPrice(option.list_price, option.currency || "INR")}</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </SectionCard>
+          )}
+
+          <SectionCard id="overview" eyebrow="Tour Overview" title="About This Holiday">
+            <div className={active.highlights?.length > 0 ? "grid gap-6 lg:grid-cols-2" : ""}>
+            <p className="whitespace-pre-line text-sm leading-7 text-slate-600">
+              {pack.description || "Experience an unforgettable journey with thoughtfully curated accommodations, verified stays, dedicated tour guidance, and seamless transport."}
+            </p>
+            {active.highlights?.length > 0 && (
+              <div className="border-t border-slate-100 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                <h3 className="mb-3 text-sm font-bold text-navy">Tour Highlights</h3>
+                <ul className="grid gap-2 sm:grid-cols-2">
+                  {active.highlights.map((h, i) => (
+                    <li key={i} className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-sm leading-5 text-slate-700">
+                      <Check size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                      <span>{typeof h === "string" ? h : h.text || h.title}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            </div>
+          </SectionCard>
+
+          {(personPricing.length > 0 || upcomingDepartures.length > 0) && (
+            <SectionCard id="pricing" eyebrow="Plan Your Trip" title="Dates & Price">
+              <div className={upcomingDepartures.length > 0 && personPricing.length > 0 ? "grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]" : ""}>
+              {upcomingDepartures.length > 0 && (
+                <div>
+                  <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-navy">
+                    <CalendarDays size={16} className="text-primary" aria-hidden="true" />
+                    Upcoming Departures
+                  </h3>
+                  <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+                    {visibleDepartures.map((departure, index) => {
+                      const seats = departure.available_seats;
+                      const hasSeats = seats !== undefined && seats !== null;
+                      const isSoldOut = hasSeats && Number(seats) <= 0;
+                      const isFewSeats = hasSeats && Number(seats) > 0 && Number(seats) <= 5;
+                      const isSelected = selectedDepartureDate === departure;
+                      return (
+                        <button
+                          key={departure.id || index}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => {
+                            setSelectedDepartureDate(departure);
+                            setDateModalOpen(true);
+                          }}
+                          className={`rounded-xl border-2 p-3 text-left transition hover:border-primary ${
+                            isSelected ? "border-primary bg-primary-50/40" : "border-slate-200"
+                          }`}
+                        >
+                          <p className="text-sm font-bold text-navy">{formatDepartureDate(departure.departure_date || departure.date || departure)}</p>
+                          {departure.return_date && (
+                            <p className="text-[11px] text-slate-500">Return: {formatDepartureDate(departure.return_date)}</p>
+                          )}
+                          <p className={`mt-2 text-xs font-bold ${
+                            !hasSeats ? "text-primary" : isSoldOut ? "text-rose-600" : isFewSeats ? "text-amber-600" : "text-emerald-600"
+                          }`}>
+                            {!hasSeats
+                              ? "View seats →"
+                              : isSoldOut
+                                ? "Sold out"
+                                : `${seats}${departure.total_seats ? ` / ${departure.total_seats}` : ""} seats${isFewSeats ? " · filling fast" : " left"}`}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {upcomingDepartures.length > DEPARTURES_PREVIEW_COUNT && (
+                    <button type="button" onClick={() => setShowAllDates((v) => !v)} className="mt-3 text-sm font-bold text-primary hover:underline">
+                      {showAllDates ? "Show fewer dates" : `Show all ${upcomingDepartures.length} dates`}
+                    </button>
                   )}
                 </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+              )}
 
-      {/* Inclusions & Exclusions */}
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="grid gap-6 md:grid-cols-2">
-          {/* Inclusions */}
-          <div className="card p-6 border-l-4 border-l-success">
-            <h3 className="font-display text-base font-bold text-navy mb-4 flex items-center gap-2">
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-green-100 text-success text-xs font-bold">✓</span>
-              What's Included
-            </h3>
-            {active.inclusions?.length ? (
-              <ul className="space-y-2 text-xs text-slate-600">
-                {active.inclusions.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <Check size={14} className="text-success mt-0.5 flex-shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-slate-500">No inclusion details found yet.</p>
-            )}
-          </div>
-
-          {/* Exclusions */}
-          <div className="card p-6 border-l-4 border-l-rose-400">
-            <h3 className="font-display text-base font-bold text-navy mb-4 flex items-center gap-2">
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-rose-100 text-rose-500 text-xs font-bold">✕</span>
-              What's Not Included
-            </h3>
-            {active.exclusions?.length ? (
-              <ul className="space-y-2 text-xs text-slate-600">
-                {active.exclusions.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CloseIcon size={14} className="text-rose-400 mt-0.5 flex-shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-slate-500">No exclusion details found yet.</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <p className="eyebrow">Before You Travel</p>
-        <h2 className="section-title mb-5 text-xl sm:text-2xl">Rules &amp; Regulations</h2>
-        {rulesLoading ? (
-          <div className="card flex items-center gap-3 p-5 text-sm text-slate-500">
-            <LoaderCircle size={18} className="animate-spin text-primary" />
-            Loading {pack.type === "DOMESTIC" ? "domestic" : "international"} rules...
-          </div>
-        ) : rulesError ? (
-          <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
-            <p className="text-sm text-rose-600">{rulesError}</p>
-            <button type="button" onClick={loadRulesRegulations} className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white">
-              Try again
-            </button>
-          </div>
-        ) : rulesRegulations.length ? (
-          <div className="grid gap-4 md:grid-cols-2">
-            {rulesRegulations.map((rule) => (
-              <article key={rule.id} className="card p-5">
-                <h3 className="font-display text-sm font-bold text-navy">{rule.rule_title}</h3>
-                {Array.isArray(rule.regulations) ? (
-                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600">
-                    {rule.regulations.map((regulation, index) => (
-                      <li key={`${rule.id}-regulation-${index}`}>{regulation}</li>
-                    ))}
+              {personPricing.length > 0 && (
+                <div className={upcomingDepartures.length > 0 ? "border-t border-slate-100 pt-5 lg:border-t-0 lg:pt-0" : ""}>
+                  <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-navy">
+                    <Users size={16} className="text-primary" aria-hidden="true" />
+                    Price by number of people
+                  </h3>
+                  <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
+                    {personPricing.map((row) => {
+                      const sellingLabel = formatPrice(row.selling_price, currency);
+                      const listLabel = formatPrice(row.list_price, currency);
+                      return (
+                        <li key={row.persons} className="flex items-center justify-between gap-3 px-4 py-3 odd:bg-slate-50/60">
+                          <div>
+                            <p className="text-sm font-bold text-navy">{row.persons} {row.persons === 1 ? "person" : "people"}</p>
+                            <p className="text-xs text-slate-500">{row.occupancy_type}</p>
+                          </div>
+                          <div className="flex flex-wrap items-baseline justify-end gap-x-2">
+                            {listLabel && Number(row.list_price) > Number(row.selling_price) && (
+                              <span className="text-xs text-slate-400 line-through">{listLabel}</span>
+                            )}
+                            <span className="text-base font-extrabold text-navy">{sellingLabel || "Price on request"}</span>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
-                ) : rule.regulations ? (
-                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{rule.regulations}</p>
-                ) : null}
-              </article>
-            ))}
+                </div>
+              )}
+              </div>
+            </SectionCard>
+          )}
+
+          {itinerary.length > 0 && (
+            <SectionCard
+              id="itinerary"
+              eyebrow="Detailed Schedule"
+              title="Day-by-Day Itinerary"
+              action={
+                <button type="button" onClick={toggleAllDays} className="text-sm font-bold text-primary hover:underline">
+                  {allDaysOpen ? "Collapse all" : "Expand all"}
+                </button>
+              }
+            >
+              <div className="mb-5 flex gap-2 overflow-x-auto pb-2" role="group" aria-label="Jump to itinerary day">
+                {itinerary.map((day, idx) => (
+                  <button
+                    key={day.id || idx}
+                    type="button"
+                    onClick={() => jumpToDay(idx)}
+                    aria-label={`Jump to day ${day.day || idx + 1}: ${day.title || "itinerary details"}`}
+                    className="shrink-0 rounded-full border border-slate-200 px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-primary hover:text-primary"
+                  >
+                    Day {day.day || idx + 1}
+                  </button>
+                ))}
+              </div>
+
+              <ol>
+                {itinerary.map((day, idx) => {
+                  const isOpen = isDayOpen(idx);
+                  return (
+                    <li key={day.id || idx} id={`itinerary-day-${idx + 1}`} className={`${SECTION_SCROLL_OFFSET} relative pb-3 pl-12 last:pb-0`}>
+                      {idx < itinerary.length - 1 && <span className="absolute bottom-0 left-4 top-10 w-px bg-slate-200" aria-hidden="true" />}
+                      <span className={`absolute left-0 top-2 grid h-8 w-8 place-items-center rounded-full text-xs font-bold ${isOpen ? "bg-primary text-white" : "bg-primary/10 text-primary"}`}>
+                        {day.day || idx + 1}
+                      </span>
+                      <div className="rounded-xl border border-slate-200">
+                        <button
+                          type="button"
+                          onClick={() => toggleItineraryDay(idx)}
+                          aria-expanded={isOpen}
+                          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-slate-50"
+                        >
+                          <span className="text-sm font-bold text-navy">{day.title || `Day ${day.day || idx + 1}`}</span>
+                          <ChevronDown size={18} className={`shrink-0 text-slate-400 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                        </button>
+                        {isOpen && (
+                          <p className="whitespace-pre-line border-t border-slate-100 px-4 py-3 text-sm leading-7 text-slate-600">
+                            {day.description || "Details for this day will be shared soon."}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </SectionCard>
+          )}
+
+          <SectionCard id="inclusions" eyebrow="Trip Essentials" title="Inclusions & Exclusions">
+            <div className="grid gap-4 md:grid-cols-2">
+              {inclusionLists.map(({ title, items, Icon, tone, icon, empty }) => (
+                <div key={title} className={`rounded-xl border p-4 ${tone}`}>
+                  <h3 className="mb-3 text-sm font-bold text-navy">{title}</h3>
+                  {items?.length ? (
+                    <ul className="space-y-2.5 text-sm leading-5 text-slate-700">
+                      {items.map((item, index) => (
+                        <li key={index} className="flex items-start gap-2.5">
+                          <Icon size={16} className={`mt-0.5 shrink-0 ${icon}`} aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-slate-500">{empty}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </SectionCard>
+
+          <div className={active.faqs?.length > 0 ? "grid items-start gap-6 lg:grid-cols-2" : ""}>
+          <SectionCard id="rules" eyebrow="Before You Travel" title="Rules & Regulations">
+            {rulesLoading ? (
+              <div className="flex items-center gap-3 text-sm text-slate-500">
+                <LoaderCircle size={18} className="animate-spin text-primary" />
+                Loading {pack.type === "DOMESTIC" ? "domestic" : "international"} rules...
+              </div>
+            ) : rulesError ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-rose-600">{rulesError}</p>
+                <button type="button" onClick={loadRulesRegulations} className="rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white">
+                  Try again
+                </button>
+              </div>
+            ) : rulesRegulations.length ? (
+              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {rulesRegulations.map((rule) => (
+                  <details key={rule.id} className="group px-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-sm font-bold text-navy">
+                      {rule.rule_title}
+                      <ChevronDown size={18} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+                    </summary>
+                    {Array.isArray(rule.regulations) ? (
+                      <ul className="list-disc space-y-1.5 pb-4 pl-5 text-sm leading-6 text-slate-600">
+                        {rule.regulations.map((regulation, index) => (
+                          <li key={`${rule.id}-regulation-${index}`}>{regulation}</li>
+                        ))}
+                      </ul>
+                    ) : rule.regulations ? (
+                      <p className="whitespace-pre-line pb-4 text-sm leading-6 text-slate-600">{rule.regulations}</p>
+                    ) : null}
+                  </details>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-slate-500">No additional rules or regulations are available for this package.</p>
+            )}
+          </SectionCard>
+
+          {active.faqs?.length > 0 && (
+            <SectionCard id="faqs" eyebrow="Helpful Answers" title="Frequently Asked Questions">
+              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {active.faqs.map((faq, index) => (
+                  <details key={faq.id || index} className="group px-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-sm font-semibold text-navy">
+                      {faq.question}
+                      <ChevronDown size={18} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <p className="whitespace-pre-line pb-4 text-sm leading-6 text-slate-600">{faq.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </SectionCard>
+          )}
           </div>
-        ) : (
-          <div className="card p-5 text-sm text-slate-500">
-            No additional rules or regulations are available for this package.
-          </div>
-        )}
-      </section>
+      </div>
 
       {active.travel_memories?.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6" aria-labelledby="travel-memories-heading">
           <p className="eyebrow">Guest Stories</p>
           <h2 id="travel-memories-heading" className="section-title mb-5 text-xl sm:text-2xl">Travel Memories - Our Guests, Our Pride</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3">
             {active.travel_memories.map((memory, index) => (
-              <figure key={memory.id || memory.url || index} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                <img
-                  src={memory.url}
-                  alt={memory.alt || ""}
-                  loading="lazy"
-                  className="aspect-[4/3] w-full object-cover"
-                />
+              <figure key={memory.id || memory.url || index} className="w-[80%] shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:w-[46%] lg:w-[31%]">
+                <img src={memory.url} alt={memory.alt || ""} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                 {memory.caption && <figcaption className="px-4 py-3 text-sm font-medium text-slate-700">{memory.caption}</figcaption>}
               </figure>
             ))}
@@ -1058,30 +1114,70 @@ export default function PackageDetailsPage() {
         </section>
       )}
 
-      {active.faqs?.length > 0 && (
-        <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6" aria-labelledby="package-faq-heading">
-          <p className="eyebrow">Helpful Answers</p>
-          <h2 id="package-faq-heading" className="section-title mb-5 text-xl sm:text-2xl">Frequently Asked Questions</h2>
-          <div className="space-y-3">
-            {active.faqs.map((faq, index) => (
-              <details key={faq.id || index} className="rounded-xl border border-slate-200 bg-white p-4">
-                <summary className="cursor-pointer text-sm font-semibold text-navy">{faq.question}</summary>
-                <p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-600">{faq.answer}</p>
-              </details>
-            ))}
+      {/* Reviews Section */}
+      <div id="reviews" className={SECTION_SCROLL_OFFSET}>
+        <Reviews reviews={reviews} />
+      </div>
+
+      {(recommendationsLoading || recommendationsError || recommendedPackages.length > 0) && (
+        <section className="border-y border-slate-200 bg-slate-50" aria-labelledby="recommended-packages-heading">
+          <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-12">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="eyebrow">Picked for you</p>
+                <h2 id="recommended-packages-heading" className="section-title text-2xl sm:text-3xl">Journeys you may love</h2>
+                <p className="mt-2 max-w-2xl text-sm text-slate-600">
+                  Suggestions shaped by the destinations and tours you have explored.
+                </p>
+              </div>
+            </div>
+
+            {recommendationsError && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-white p-4" role="alert">
+                <p className="text-sm text-rose-700">{recommendationsError}</p>
+                <button
+                  type="button"
+                  onClick={() => setRecommendationsRetry((attempt) => attempt + 1)}
+                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-navy hover:bg-slate-50"
+                >
+                  Try again
+                </button>
+              </div>
+            )}
+
+            {recommendationsLoading ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading recommended packages">
+                {[0, 1, 2].map((item) => (
+                  <div key={item} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    <div className="h-48 animate-pulse bg-slate-200 sm:h-52" />
+                    <div className="space-y-3 p-4">
+                      <div className="h-3 w-1/3 animate-pulse rounded bg-slate-200" />
+                      <div className="h-5 w-4/5 animate-pulse rounded bg-slate-200" />
+                      <div className="h-8 animate-pulse rounded bg-slate-100" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : recommendedPackages.length > 0 ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {recommendedPackages.map((recommendedPackage, index) => (
+                  <PackageCard key={recommendedPackage.id} pack={recommendedPackage} index={index} />
+                ))}
+              </div>
+            ) : null}
           </div>
         </section>
       )}
 
-      {/* Reviews Section */}
-      <Reviews reviews={reviews} />
-
       {/* Submit Review Card */}
       <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-        <div className="card p-6 sm:p-8">
-          <p className="eyebrow">Feedback</p>
-          <h2 className="section-title text-xl sm:text-2xl mb-2">Share Your Travel Experience</h2>
-                    {isMember ? (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <p className="eyebrow flex items-center gap-1.5">
+            <Star size={14} aria-hidden="true" />
+            Feedback
+          </p>
+          <h2 className="section-title mb-2 text-xl sm:text-2xl">Share Your Travel Experience</h2>
+          {isMember ? (
             eligibilityLoading ? (
               <p className="mt-2 text-xs text-slate-500">Checking review eligibility...</p>
             ) : eligibility?.has_reviewed && !editingReview ? (
@@ -1152,26 +1248,30 @@ export default function PackageDetailsPage() {
       </section>
 
       {/* Sticky Bottom Booking Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-3 border-t border-slate-200 bg-white/95 px-4 py-3 shadow-elevated backdrop-blur-md sm:px-6 lg:px-12">
-        <div className="flex items-center gap-2 ml-auto">
-          <a
-            href="#share-enquiry"
-            onClick={(event) => {
-              event.preventDefault();
-              handleShareEnquiry();
-            }}
-            className="btn-whatsapp rounded-xl text-xs font-bold px-3.5 py-2"
-          >
-            <MessageCircle size={15} />
-            <span>Share Enquiry</span>
-          </a>
-          <button
-            id="bottom-customise-btn"
-            onClick={handleCustomize}
-            className="btn-accent rounded-xl text-xs font-bold px-4 py-2"
-          >
-            Customise
-          </button>
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 shadow-elevated backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Starting price</p>
+            <p className="flex items-baseline gap-2 truncate">
+              <span className="text-base font-extrabold text-navy sm:text-2xl">{activePriceLabel || "On request"}</span>
+              {showActiveDiscount && <span className="hidden text-sm text-slate-400 line-through sm:inline">{activeListPriceLabel}</span>}
+            </p>
+          </div>
+          {upcomingDepartures.length > 0 && (
+            <button type="button" onClick={() => scrollToElement("pricing")} className="ml-auto hidden items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-navy hover:border-primary md:flex">
+              <CalendarDays size={16} className="text-primary" aria-hidden="true" />
+              {selectedDateText || "Choose a date"}
+            </button>
+          )}
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={() => handleShareEnquiry()} className="btn-whatsapp rounded-xl px-3.5 py-2 text-xs font-bold sm:px-5 sm:py-2.5 sm:text-sm">
+              <MessageCircle size={15} />
+              <span>Enquire</span>
+            </button>
+            <button type="button" id="bottom-customise-btn" onClick={handleCustomize} className="btn-accent rounded-xl px-4 py-2 text-xs font-bold sm:px-5 sm:py-2.5 sm:text-sm">
+              Customise
+            </button>
+          </div>
         </div>
       </div>
 

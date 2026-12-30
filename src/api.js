@@ -667,6 +667,19 @@ export async function fetchPackages(filters = {}) {
   };
 }
 
+export async function fetchRecommendedPackages({ currentSlug, limit = 6 } = {}) {
+  const query = new URLSearchParams({ limit: String(limit) });
+  const visitor = visitorId();
+  if (visitor) query.set("visitor_id", visitor);
+  if (currentSlug) query.set("current_slug", String(currentSlug));
+
+  const response = await request(`/api/v1/tour-packages/recommendations?${query.toString()}`);
+  if (!Array.isArray(response?.data)) {
+    throw new Error("The recommendations response was invalid.");
+  }
+  return response.data.map(summary);
+}
+
 export async function fetchDestinations(page = 1, pageSize = 20) {
   const query = new URLSearchParams({ page: String(page), page_size: String(pageSize) });
   const response = await request(`/api/v1/destinations?${query.toString()}`);
