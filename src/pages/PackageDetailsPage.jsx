@@ -13,6 +13,16 @@ import Reviews from "../components/Reviews";
 import CustomSelect from "../components/CustomSelect";
 import DepartureDateModal from "../components/DepartureDateModal";
 
+function formatPrice(value, currency = "INR") {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
 export default function PackageDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -198,6 +208,12 @@ export default function PackageDetailsPage() {
   }
 
   const active = variant || pack.seasons?.[selected] || {};
+  const activeSellingPrice = active.selling_price ?? active.starting_price ?? active.price ?? pack.price;
+  const activePriceLabel = formatPrice(activeSellingPrice, active.currency || pack.currency);
+  const activeListPriceLabel = formatPrice(active.list_price, active.currency || pack.currency);
+  const showActiveDiscount = activePriceLabel
+    && activeListPriceLabel
+    && Number(active.list_price) > Number(activeSellingPrice);
 
   const handleCustomize = () => {
     navigate("/custom-tour-enquiry", {
@@ -377,6 +393,16 @@ export default function PackageDetailsPage() {
             )}
           </div>
 
+          <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/70">Price per person</span>
+            <span className="font-display text-xl font-extrabold text-white">
+              {activePriceLabel || "Price on request"}
+            </span>
+            {showActiveDiscount && (
+              <span className="text-sm font-medium text-white/60 line-through">{activeListPriceLabel}</span>
+            )}
+          </div>
+
           {/* Action Buttons in Hero */}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
@@ -471,6 +497,17 @@ export default function PackageDetailsPage() {
                 <h3 className="mt-1 font-display text-base font-bold text-navy">{option.season_name || option.name}</h3>
                 <div className="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">
                   <span>{option.duration || ""}</span>
+                </div>
+                <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-sm font-bold text-navy">
+                    {formatPrice(option.selling_price ?? option.starting_price ?? option.price, option.currency || "INR") || "Price on request"}
+                  </span>
+                  {Number(option.list_price) > Number(option.selling_price ?? option.starting_price ?? option.price) && (
+                    <span className="text-xs text-slate-400 line-through">
+                      {formatPrice(option.list_price, option.currency || "INR")}
+                    </span>
+                  )}
+                  <span className="text-[10px] text-slate-400">per person</span>
                 </div>
               </button>
             ))}

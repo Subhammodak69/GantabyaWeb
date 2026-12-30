@@ -4,11 +4,24 @@ import { useTravel } from "../contexts/TravelContext";
 import { addToWishlist, removeFromWishlist } from "../api";
 import { Heart, LoaderCircle, MapPin, Clock, ArrowRight } from "lucide-react";
 
+function formatPrice(value, currency = "INR") {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
 export default function PackageCard({ pack, index }) {
   const { selectPackage, isMember } = useTravel();
   const navigate = useNavigate();
   const videoRef = useRef(null);
   const [wishlistState, setWishlistState] = useState(pack.is_wishlist ? "added" : "idle");
+  const sellingPrice = pack.selling_price ?? pack.starting_price ?? pack.price;
+  const priceLabel = formatPrice(sellingPrice, pack.currency);
+  const listPriceLabel = formatPrice(pack.list_price, pack.currency);
 
   useEffect(() => {
     setWishlistState(pack.is_wishlist ? "added" : "idle");
@@ -131,7 +144,18 @@ export default function PackageCard({ pack, index }) {
           </div>
 
           {/* Enquiry CTA */}
-          <div className="mt-3.5 flex items-center justify-end border-t border-slate-100 pt-3">
+          <div className="mt-3.5 flex items-end justify-between gap-2 border-t border-slate-100 pt-3">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Price per person</p>
+              <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
+                <span className="text-base font-extrabold text-navy">
+                  {priceLabel || "Price on request"}
+                </span>
+                {priceLabel && listPriceLabel && Number(pack.list_price) > Number(sellingPrice) && (
+                  <span className="text-xs font-medium text-slate-400 line-through">{listPriceLabel}</span>
+                )}
+              </div>
+            </div>
             <div className="flex items-center gap-1.5">
               <button
                 id={`enquire-btn-${pack.id}`}
@@ -146,7 +170,7 @@ export default function PackageCard({ pack, index }) {
                         packageTitle: pack.title,
                         packageDestination: pack.destination || "",
                         variantName: pack.season_name || "",
-                        variantPrice: pack.starting_price || pack.price || 0,
+                        variantPrice: pack.starting_price ?? pack.price ?? 0,
                         destinationId: pack.destination_id || "",
                         durationDays: pack.duration_days || 0,
                         durationNights: pack.duration_nights || 0,

@@ -571,6 +571,7 @@ function variant(v, i = 0) {
     price: Number(price || 0),
     list_price: v.list_price == null ? null : Number(v.list_price),
     selling_price: v.selling_price == null ? null : Number(v.selling_price),
+    currency: v.currency || "INR",
     dates: listItems(v.departure_dates || v.dates).map((date) => ({ ...date, date: date.departure_date || date.date || "", departure_date: date.departure_date || date.date || "", return_date: date.return_date || "", total_seats: date.total_seats != null ? Number(date.total_seats) : undefined, available_seats: date.available_seats != null ? Number(date.available_seats) : undefined })),
     gallery: listItems(v.gallery).filter((x) => x?.url).map((x) => ({ ...x, url: x.url })),
     route: listItems(v.route).map((stop) => ({ ...stop, city: displayText(stop?.city), place: displayText(stop?.place) || displayText(stop?.city) })),
@@ -585,6 +586,7 @@ function variant(v, i = 0) {
 function summary(x) {
   const packageSlug = x.slug || x.tour_slug || x.package_slug || "";
   const defaultVariant = x.default_variant || {};
+  const sellingPrice = x.selling_price ?? x.starting_price ?? x.price;
   const durationSource = x.duration || defaultVariant.duration;
   const packageRoute = listItems(x.route || defaultVariant.route);
   const packageItinerary = listItems(x.itinerary || defaultVariant.itinerary);
@@ -617,7 +619,13 @@ function summary(x) {
     season_name: displayText(x.season_name),
     badge: displayText(x.badge),
     destination: displayText(x.destination_name) || displayText(x.destination),
-    price: x.selling_price == null ? (x.price == null ? null : Number(x.price)) : Number(x.selling_price),
+    price: sellingPrice == null ? null : Number(sellingPrice),
+    starting_price: x.starting_price == null
+      ? (sellingPrice == null ? null : Number(sellingPrice))
+      : Number(x.starting_price),
+    selling_price: x.selling_price == null ? null : Number(x.selling_price),
+    list_price: x.list_price == null ? null : Number(x.list_price),
+    currency: x.currency || "INR",
     duration: displayText(durationSource) || `${resolvedDurationNights}N | ${resolvedDurationDays}D`,
     duration_days: resolvedDurationDays,
     duration_nights: resolvedDurationNights,
