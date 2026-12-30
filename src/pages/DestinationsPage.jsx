@@ -29,7 +29,7 @@ export default function DestinationsPage() {
       <Seo
         title="Explore Destinations | Gantabyaa"
         description="Explore Gantabyaa destinations and discover curated tour packages for your next trip."
-        path="/destinations"
+        path="/destinations/"
       />
       <section className="relative flex min-h-[280px] items-center overflow-hidden bg-navy px-4 py-12 text-white sm:px-6 lg:px-12">
         <img className="absolute inset-0 h-full w-full object-cover object-center opacity-30 brightness-75" src={heroImages.destinations} alt={heroImageAlts.destinations} />

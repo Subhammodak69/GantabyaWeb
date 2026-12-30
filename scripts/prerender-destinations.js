@@ -3,6 +3,7 @@ const path = require("node:path");
 const {
   fetchPublishedDestinations,
   renderDestinationHtml,
+  renderDestinationsIndexHtml,
 } = require("../api/destination-seo");
 
 const buildDirectory = path.join(__dirname, "..", "build");
@@ -48,10 +49,35 @@ function validateDestinationHtml(html, destination) {
   if (!hasDestination) throw new Error(`${slug} is missing destination structured data.`);
 }
 
+function validateDestinationsIndexHtml(html, destinations) {
+  if (!html.includes("<title>Explore Destinations | Gantabyaa</title>")) {
+    throw new Error("The destination index is missing its page title.");
+  }
+  if (!html.includes('<link rel="canonical" href="https://gantabyaa.com/destinations/" />')) {
+    throw new Error("The destination index is missing its canonical URL.");
+  }
+  if (!html.includes("<h1>Explore Destinations</h1>")) {
+    throw new Error("The destination index is missing crawlable page content.");
+  }
+
+  const schemas = readJsonLd(html, "The destination index");
+  const itemList = schemas.flatMap((schema) => schema["@graph"] || [])
+    .find((item) => item["@type"] === "ItemList");
+  if (!itemList || itemList.itemListElement.length !== destinations.length) {
+    throw new Error("The destination index is missing its destination list structured data.");
+  }
+}
+
 async function main() {
   const shell = await fs.readFile(path.join(buildDirectory, "index.html"), "utf8");
   const destinations = await fetchPublishedDestinations();
   if (!destinations.length) throw new Error("The public destination API returned no published destinations.");
+
+  const destinationDirectory = path.join(buildDirectory, "destinations");
+  await fs.mkdir(destinationDirectory, { recursive: true });
+  const indexHtml = renderDestinationsIndexHtml(shell, destinations);
+  validateDestinationsIndexHtml(indexHtml, destinations);
+  await fs.writeFile(path.join(destinationDirectory, "index.html"), indexHtml, "utf8");
 
   for (const destination of destinations) {
     const slug = String(destination.slug || destination.id || "");
@@ -62,9 +88,9 @@ async function main() {
     const html = renderDestinationHtml(shell, destination);
     validateDestinationHtml(html, destination);
 
-    const destinationDirectory = path.join(buildDirectory, "destinations", slug);
-    await fs.mkdir(destinationDirectory, { recursive: true });
-    await fs.writeFile(path.join(destinationDirectory, "index.html"), html, "utf8");
+    const pageDirectory = path.join(destinationDirectory, slug);
+    await fs.mkdir(pageDirectory, { recursive: true });
+    await fs.writeFile(path.join(pageDirectory, "index.html"), html, "utf8");
   }
 
   console.log(`SEO: prerendered and validated ${destinations.length} destination page(s).`);

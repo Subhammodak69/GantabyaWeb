@@ -89,7 +89,8 @@ repository; the backend seed parity test verifies this.
 
 `npm run build` prerenders every published package and destination into
 `build/<slug>/index.html` and `build/destinations/<slug>/index.html`,
-including route-specific metadata, canonical URLs, structured data and
+and generates `build/destinations/index.html` for the destination directory
+route, including route-specific metadata, canonical URLs, structured data and
 crawlable content. The build reads published data from the public API and
 validates the generated JSON-LD before deployment. The current VPS deployment
 serves these static files; its web root must point to `build` and serve

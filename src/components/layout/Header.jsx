@@ -24,7 +24,7 @@ function ProfileAvatar({ src, alt }) {
 const NAV_LINKS = [
   { label: "Home", path: "/" },
   { label: "All Tours", path: "/tours" },
-  { label: "Destinations", path: "/destinations" },
+  { label: "Destinations", path: "/destinations/" },
   { label: "Leaderboard", path: "/leaderboard" },
   { label: "Custom Tour", path: "/custom-tour-enquiry" },
   { label: "Contact Us", path: "/contact" },

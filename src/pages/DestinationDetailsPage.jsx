@@ -55,7 +55,7 @@ export default function DestinationDetailsPage() {
   }
 
   if (!destination) {
-    return <main className="mx-auto min-h-[50vh] max-w-7xl px-4 py-16 text-center"><p className="font-display text-2xl font-bold text-navy">Destination not found</p><Link to="/destinations" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary"><ArrowLeft size={15} /> All destinations</Link></main>;
+    return <main className="mx-auto min-h-[50vh] max-w-7xl px-4 py-16 text-center"><p className="font-display text-2xl font-bold text-navy">Destination not found</p><Link to="/destinations/" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary"><ArrowLeft size={15} /> All destinations</Link></main>;
   }
 
   const path = destinationPath(destination);
@@ -87,7 +87,7 @@ export default function DestinationDetailsPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: "https://gantabyaa.com/" },
-          { "@type": "ListItem", position: 2, name: "Destinations", item: "https://gantabyaa.com/destinations" },
+          { "@type": "ListItem", position: 2, name: "Destinations", item: "https://gantabyaa.com/destinations/" },
           { "@type": "ListItem", position: 3, name: destination.name, item: `https://gantabyaa.com${path}` },
         ],
       },
@@ -106,7 +106,7 @@ export default function DestinationDetailsPage() {
         {destination.image_url && <img src={destination.image_url} alt={destination.image_alt || destination.name || ""} className="absolute inset-0 h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-r from-navy/90 via-navy/60 to-navy/25" />
         <div className="relative z-10 mx-auto w-full max-w-7xl">
-          <Link to="/destinations" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-white/85 hover:text-white"><ArrowLeft size={16} /> All destinations</Link>
+          <Link to="/destinations/" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-white/85 hover:text-white"><ArrowLeft size={16} /> All destinations</Link>
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase text-white/80"><MapPin size={14} />{country}</p>
           <h1 className="mt-2 font-display text-3xl font-bold text-white sm:text-5xl">{destination.name}</h1>
           {destination.description && <p className="mt-3 max-w-2xl text-sm leading-6 text-white/85">{destination.description}</p>}

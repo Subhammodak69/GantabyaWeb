@@ -59,7 +59,7 @@ function destinationSchema(destination, canonical, description) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: "Destinations", item: `${SITE_URL}/destinations` },
+          { "@type": "ListItem", position: 2, name: "Destinations", item: `${SITE_URL}/destinations/` },
           { "@type": "ListItem", position: 3, name: destination.name, item: canonical },
         ],
       },
@@ -75,7 +75,7 @@ function renderDestinationContent(destination, description) {
     : "";
 
   return `<main style="max-width:72rem;margin:2rem auto;padding:0 1rem;font-family:Arial,sans-serif;line-height:1.6;color:#172033">
-    <nav aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/destinations">Destinations</a> &rsaquo; ${name}</nav>
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/destinations/">Destinations</a> &rsaquo; ${name}</nav>
     <article>
       ${image}
       <p>${country}</p>
@@ -118,6 +118,49 @@ function renderDestinationHtml(shell, destination) {
   return html.replace('<div id="root"></div>', `<div id="root">${renderDestinationContent(destination, description)}</div>`);
 }
 
+function renderDestinationsIndexHtml(shell, destinations) {
+  const title = "Explore Destinations | Gantabyaa";
+  const description = "Explore Gantabyaa destinations and discover curated tour packages for your next trip.";
+  const canonical = `${SITE_URL}/destinations/`;
+  const itemList = destinations.map((destination, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: plainText(destination.name),
+    url: `${SITE_URL}/destinations/${encodeURIComponent(destinationSlug(destination))}/`,
+  }));
+  const structuredData = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "CollectionPage", name: title, description, url: canonical },
+      { "@type": "ItemList", itemListElement: itemList },
+    ],
+  }).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+  const content = `<main style="max-width:72rem;margin:2rem auto;padding:0 1rem;font-family:Arial,sans-serif;line-height:1.6;color:#172033">
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; Destinations</nav>
+    <h1>Explore Destinations</h1>
+    <p>${escapeHtml(description)}</p>
+    <ul>${destinations.map((destination) => {
+      const slug = destinationSlug(destination);
+      const name = escapeHtml(destination.name);
+      const url = `/destinations/${encodeURIComponent(slug)}/`;
+      const country = escapeHtml(destination.country || (destination.is_domestic ? "India" : "International"));
+      const summary = escapeHtml(destinationDescription(destination));
+      return `<li><article><h2><a href="${url}">${name}</a></h2><p>${country}</p><p>${summary}</p></article></li>`;
+    }).join("")}</ul>
+  </main>`;
+
+  let html = shell.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  html = replaceMeta(html, "name", "description", description);
+  html = replaceMeta(html, "property", "og:title", title);
+  html = replaceMeta(html, "property", "og:description", description);
+  html = replaceMeta(html, "property", "og:url", canonical);
+  html = replaceMeta(html, "name", "twitter:title", title);
+  html = replaceMeta(html, "name", "twitter:description", description);
+  html = html.replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${escapeHtml(canonical)}" />`);
+  html = html.replace("</head>", `<script type="application/ld+json" data-seo-schema="true">${structuredData}</script></head>`);
+  return html.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
+}
+
 async function fetchPublishedDestinations() {
   const destinations = [];
   const pageSize = 100;
@@ -146,7 +189,7 @@ async function fetchPublishedDestinations() {
 }
 
 function notFoundHtml() {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="robots" content="noindex,follow" /><title>Destination Not Found | Gantabyaa</title></head><body><main><h1>Destination not found</h1><p>This destination is not currently available.</p><a href="/destinations">Browse destinations</a></main></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="robots" content="noindex,follow" /><title>Destination Not Found | Gantabyaa</title></head><body><main><h1>Destination not found</h1><p>This destination is not currently available.</p><a href="/destinations/">Browse destinations</a></main></body></html>`;
 }
 
 function allowedShellHost(request) {
@@ -209,3 +252,4 @@ module.exports = async function destinationSeoHandler(request, response) {
 module.exports.fetchPublishedDestinations = fetchPublishedDestinations;
 module.exports.renderDestinationHtml = renderDestinationHtml;
 module.exports.destinationSchema = destinationSchema;
+module.exports.renderDestinationsIndexHtml = renderDestinationsIndexHtml;

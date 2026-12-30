@@ -4,7 +4,11 @@ const {
   renderSitemap,
 } = require("../../scripts/generate-sitemap");
 const destinationSeoHandler = require("../../api/destination-seo");
-const { fetchPublishedDestinations, renderDestinationHtml } = destinationSeoHandler;
+const {
+  fetchPublishedDestinations,
+  renderDestinationHtml,
+  renderDestinationsIndexHtml,
+} = destinationSeoHandler;
 
 describe("destination sitemap entries", () => {
   it("uses a destination slug, falling back to its id", () => {
@@ -65,6 +69,19 @@ describe("destination sitemap entries", () => {
     expect(html).toContain('<link rel="canonical" href="https://gantabyaa.com/destinations/kashmir/" />');
     expect(html).toContain("<h1>Kashmir</h1>");
     expect(html).toContain('"@type":"TouristDestination"');
+  });
+
+  it("renders a crawlable destination index for static directory hosting", () => {
+    const shell = '<html><head><title>Gantabyaa</title><meta name="description" content="Default" /><link rel="canonical" href="https://gantabyaa.com/" /></head><body><div id="root"></div></body></html>';
+    const html = renderDestinationsIndexHtml(shell, [
+      { name: "Kashmir", slug: "kashmir", is_domestic: true },
+      { name: "Vietnam", slug: "vietnam", is_domestic: false },
+    ]);
+
+    expect(html).toContain('<link rel="canonical" href="https://gantabyaa.com/destinations/" />');
+    expect(html).toContain('<a href="/destinations/kashmir/">Kashmir</a>');
+    expect(html).toContain('<a href="/destinations/vietnam/">Vietnam</a>');
+    expect(html).toContain('"@type":"CollectionPage"');
   });
 
   it("returns a real 404 for unpublished destination slugs", async () => {

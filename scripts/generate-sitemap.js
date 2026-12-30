@@ -7,7 +7,7 @@ const API_URL = "https://api.gantabyaa.in";
 const PUBLIC_ROUTES = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/tours", changefreq: "daily", priority: "0.9" },
-  { path: "/destinations", changefreq: "weekly", priority: "0.8" },
+  { path: "/destinations/", changefreq: "weekly", priority: "0.8" },
   { path: "/leaderboard", changefreq: "weekly", priority: "0.6" },
   { path: "/custom-tour-enquiry", changefreq: "monthly", priority: "0.8" },
   { path: "/contact", changefreq: "monthly", priority: "0.7" },
