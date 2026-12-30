@@ -191,7 +191,7 @@ export function HeroSection({ props }) {
           src={heroImage.src}
           srcSet={heroImage.srcSet}
           sizes={heroImage.sizes}
-          alt="Himalayan mountain landscape"
+          alt={props.imageAlt || ""}
           loading="eager"
           fetchPriority="high"
           decoding="async"
@@ -341,7 +341,7 @@ export function DestinationGridSection({ props }) {
             return (
               <Link key={destination.id || destination.slug || destination.name} to={link} className="group relative aspect-[3/4] overflow-hidden rounded-2xl shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-card-hover">
                 {image ? (
-                  <img src={image} alt={destination.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <img src={image} alt={destination.image_alt || destination.name || ""} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                 ) : (
                   <div className="h-full w-full bg-gradient-to-br from-primary-500 via-primary-800 to-navy" aria-hidden="true" />
                 )}
@@ -491,11 +491,12 @@ export function ImageTextSection({ props }) {
             if (video) { video.pause(); video.currentTime = 0; }
           }}
         >
-          {props.image && <img className="absolute inset-0 h-full w-full object-contain transition-opacity duration-700 group-hover:opacity-0" src={props.image} alt={props.imageAlt} loading="lazy" />}
+          {props.image && <img className="absolute inset-0 h-full w-full object-contain transition-opacity duration-700 group-hover:opacity-0" src={props.image} alt={props.imageAlt || ""} loading="lazy" />}
           {props.video && !videoFailed && (
             <video
               className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 group-hover:opacity-100"
               src={props.video}
+              aria-label={props.videoAlt || undefined}
               muted
               loop
               playsInline

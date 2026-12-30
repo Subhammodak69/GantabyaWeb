@@ -7,7 +7,7 @@ import useHeroImages from "../homePage/useHeroImages";
 export default function InviteLandingPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { heroImages } = useHeroImages();
+  const { heroImages, heroImageAlts } = useHeroImages();
 
   const [status, setStatus] = useState("checking");
   const [errorMessage, setErrorMessage] = useState("");
@@ -89,7 +89,7 @@ export default function InviteLandingPage() {
       <img
         className="absolute inset-0 h-full w-full object-cover opacity-25 brightness-75"
         src={heroImages.invite}
-        alt="Scenic travel background"
+        alt={heroImageAlts.invite}
       />
       <div className="absolute inset-0 bg-gradient-to-tr from-navy-dark via-navy/90 to-primary-950/80" />
 

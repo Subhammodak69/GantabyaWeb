@@ -508,7 +508,7 @@ export default function ProfilePage() {
                       <img
                         className="h-16 w-20 shrink-0 rounded-lg object-cover"
                         src={pack.image}
-                        alt={pack.title}
+                        alt={pack.image_alt || pack.title || ""}
                       />
                       <div className="min-w-0 flex-1 px-3">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-primary">

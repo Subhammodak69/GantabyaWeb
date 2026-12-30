@@ -10,7 +10,7 @@ function destinationPath(destination) {
 }
 
 export default function DestinationsPage() {
-  const { heroImages } = useHeroImages();
+  const { heroImages, heroImageAlts } = useHeroImages();
   const [destinations, setDestinations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -32,7 +32,7 @@ export default function DestinationsPage() {
         path="/destinations"
       />
       <section className="relative flex min-h-[280px] items-center overflow-hidden bg-navy px-4 py-12 text-white sm:px-6 lg:px-12">
-        <img className="absolute inset-0 h-full w-full object-cover object-center opacity-30 brightness-75" src={heroImages.destinations} alt="Mountain travel landscape" />
+        <img className="absolute inset-0 h-full w-full object-cover object-center opacity-30 brightness-75" src={heroImages.destinations} alt={heroImageAlts.destinations} />
         <div className="absolute inset-0 bg-gradient-to-r from-navy-dark via-navy/85 to-primary-950/70" />
         <div className="relative z-10 mx-auto w-full max-w-7xl">
           <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent-300">Find your next escape</p>
@@ -69,7 +69,7 @@ export default function DestinationsPage() {
                 className="group relative aspect-[4/3] overflow-hidden rounded-xl bg-navy shadow-card focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
               >
                 {destination.image_url ? (
-                  <img src={destination.image_url} alt={destination.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <img src={destination.image_url} alt={destination.image_alt || destination.name || ""} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 ) : <div className="absolute inset-0 bg-gradient-to-br from-primary-700 to-navy" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">

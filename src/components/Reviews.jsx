@@ -118,7 +118,7 @@ export default function Reviews({ reviews = [] }) {
             )}
             <div className="flex max-h-[90vh] max-w-[90vw] items-center justify-center" onClick={(event) => event.stopPropagation()}>
               {isVideo ? (
-                <video className="max-h-[85vh] max-w-[88vw]" src={current.url} controls autoPlay />
+                <video className="max-h-[85vh] max-w-[88vw]" src={current.url} aria-label={current.alt || undefined} controls autoPlay />
               ) : (
                 <img className="max-h-[85vh] max-w-[88vw] object-contain" src={current.url} alt={current.alt || "Review media"} />
               )}

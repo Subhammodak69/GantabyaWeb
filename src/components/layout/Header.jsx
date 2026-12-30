@@ -13,12 +13,12 @@ const primaryPhone = CONTACTS.phones[0];
 const primaryWhatsApp = CONTACTS.whatsapp[0];
 const whatsappLink = (contact) => `https://wa.me/${contact.number.replace(/\D/g, "")}?text=${encodeURIComponent("Hello Gantabyaa, I need help planning a trip!")}`;
 
-function ProfileAvatar({ src }) {
+function ProfileAvatar({ src, alt }) {
   const [imageFailed, setImageFailed] = useState(false);
   if (!src || imageFailed) {
     return <UserRound size={18} strokeWidth={1.8} aria-hidden="true" />;
   }
-  return <img src={src} alt="Profile" className="h-full w-full object-cover" onError={() => setImageFailed(true)} />;
+  return <img src={src} alt={alt || ""} className="h-full w-full object-cover" onError={() => setImageFailed(true)} />;
 }
 
 const NAV_LINKS = [
@@ -184,7 +184,7 @@ export default function Header() {
                   aria-expanded={profileOpen}
                 >
                   <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-md bg-primary-50 text-primary">
-                    <ProfileAvatar src={profileImage} />
+                    <ProfileAvatar src={profileImage} alt={user?.name || "Profile"} />
                   </span>
                   <ChevronDown size={13} className={`text-slate-400 transition-transform ${profileOpen ? "rotate-180" : ""}`} />
                 </button>

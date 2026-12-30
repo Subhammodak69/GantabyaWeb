@@ -354,7 +354,7 @@ export default function CustomerTripDetailsPage() {
                 : bookingPreview.mimeType.startsWith("image/")
                   ? <img src={bookingPreview.url} alt={bookingPreview.fileName} className="max-h-[75vh] max-w-full object-contain" />
                   : bookingPreview.mimeType.startsWith("video/")
-                    ? <video src={bookingPreview.url} controls className="max-h-[75vh] max-w-full" />
+                    ? <video src={bookingPreview.url} aria-label={bookingPreview.fileName || undefined} controls className="max-h-[75vh] max-w-full" />
                     : <p className="text-sm text-white">Preview is not available for this file type. Use Download to save it.</p>}
             </div>
           </div>

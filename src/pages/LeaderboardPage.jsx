@@ -24,7 +24,7 @@ function formatPoints(value) {
 
 export default function LeaderboardPage() {
   const { isMember } = useTravel();
-  const { heroImages } = useHeroImages();
+  const { heroImages, heroImageAlts } = useHeroImages();
   const [customers, setCustomers] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [page, setPage] = useState(1);
@@ -130,7 +130,7 @@ export default function LeaderboardPage() {
       <Seo title="Travelers Leaderboard | Gantabyaa" description="Explore the public Gantabyaa travel points leaderboard and celebrate our top travelers." path="/leaderboard" />
       <main className="min-h-screen bg-slate-50 pb-12">
         <section className="relative isolate overflow-hidden bg-navy px-4 py-12 text-white sm:px-6 lg:px-12">
-          <img src={heroImages.leaderboard} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={heroImages.leaderboard} alt={heroImageAlts.leaderboard} className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/55 to-navy/70" />
           <div className="relative z-10 mx-auto max-w-4xl text-center">
             <Award className="mx-auto text-amber-300" size={34} />
@@ -223,7 +223,7 @@ export default function LeaderboardPage() {
                 <div id={Number(customer.rank) === myRank ? `leaderboard-rank-${myRank}` : undefined} key={`${customer.rank}-${customer.customer_name}-${index}`} className={`flex items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0 sm:gap-4 sm:px-6 ${Number(customer.rank) === myRank ? "bg-primary-50 ring-2 ring-inset ring-primary/40" : ""}`}>
                   <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-black ${customer.rank <= 3 ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-slate-500"}`}>{customer.rank}</span>
                   {customer.customer_profile_picture
-                    ? <img src={customer.customer_profile_picture} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+                    ? <img src={customer.customer_profile_picture} alt={customer.customer_name || ""} className="h-11 w-11 shrink-0 rounded-full object-cover" />
                     : <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary-50 font-black text-primary">{customer.customer_name?.charAt(0)?.toUpperCase() || "?"}</span>}
                   <div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-navy">{customer.customer_name || "Traveler"}{Number(customer.rank) === myRank && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[9px] font-black tracking-wide text-white">YOU</span>}</p><p className="mt-1 text-xs text-slate-400">Traveler since {formatDate(customer.customer_joined_at)}</p></div>
                   <div className="text-right"><p className="text-sm font-black text-primary">{formatPoints(customer.point_balance)}</p><p className="text-[10px] font-bold tracking-wider text-slate-400">POINTS</p></div>

@@ -82,7 +82,7 @@ export default function PackageGallery({ pack, openThumbnailsInModal = false }) 
               onClick={() => openModal(active)}
             >
               {isVideo(selected) ? (
-                <video className="h-full w-full object-cover" src={selected.url} controls />
+                <video className="h-full w-full object-cover" src={selected.url} aria-label={selected.alt || undefined} controls />
               ) : (
                 <>
                   <img 
@@ -112,7 +112,7 @@ export default function PackageGallery({ pack, openThumbnailsInModal = false }) 
                   aria-label={`View ${item.alt || "gallery item"}`}
                 >
                   {isVideo(item) ? (
-                    <video className="h-full w-full object-cover" src={item.url} muted />
+                    <video className="h-full w-full object-cover" src={item.url} aria-label={item.alt || undefined} muted />
                   ) : (
                     <img className="h-full w-full object-cover" src={item.url} alt={item.alt || ""} />
                   )}

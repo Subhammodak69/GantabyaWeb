@@ -310,6 +310,7 @@ export default function PackageDetailsPage() {
         description={`${pack.title} is a curated ${pack.type === "DOMESTIC" ? "domestic" : "international"} holiday package from Gantabyaa, featuring ${pack.destination || "incredible destinations"} and custom travel experiences.`}
         path={`/${encodeURIComponent(pack.slug || id)}`}
         image={pack.image || pack.cover_image || "https://gantabyaa.com/gantabyaa_og.png"}
+        imageAlt={pack.image_alt || pack.title}
         robots="index,follow"
       />
       {/* Breadcrumbs */}
@@ -329,13 +330,14 @@ export default function PackageDetailsPage() {
           <img
             className="absolute inset-0 h-full w-full object-cover brightness-75"
             src={active.cover_image || pack.image}
-            alt={pack.title}
+            alt={active.banner?.image_alt || pack.banner?.image_alt || pack.title || ""}
           />
         )}
         {showBannerVideo && active.banner?.video && (
           <video
             className="absolute inset-0 h-full w-full object-cover"
             src={active.banner.video}
+            aria-label={active.banner.video_alt || pack.banner?.video_alt || pack.title || undefined}
             autoPlay
             muted
             loop

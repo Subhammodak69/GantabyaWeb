@@ -54,7 +54,7 @@ export default function PackageCard({ pack, index }) {
           <img
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
             src={pack.image || "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=600&q=80"}
-            alt={pack.title}
+            alt={pack.image_alt || pack.title || ""}
             loading="lazy"
           />
           {pack.video && (

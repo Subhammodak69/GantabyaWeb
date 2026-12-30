@@ -41,6 +41,7 @@ export default function Seo({
   description = "Gantabyaa designs personalized holiday packages, domestic and international tours, and travel experiences across India and beyond.",
   path = "/",
   image = DEFAULT_IMAGE,
+  imageAlt = "",
   favicon = "",
   type = "website",
   robots = "index,follow",
@@ -85,6 +86,10 @@ export default function Seo({
       property: "og:image",
       content: image,
     });
+    ensureMetaTag('meta[property="og:image:alt"]', {
+      property: "og:image:alt",
+      content: imageAlt,
+    });
 
     ensureMetaTag('meta[name="twitter:card"]', {
       name: "twitter:card",
@@ -102,6 +107,10 @@ export default function Seo({
       name: "twitter:image",
       content: image,
     });
+    ensureMetaTag('meta[name="twitter:image:alt"]', {
+      name: "twitter:image:alt",
+      content: imageAlt,
+    });
 
     ensureLinkTag("canonical", {
       rel: "canonical",
@@ -114,7 +123,7 @@ export default function Seo({
         href: favicon,
       });
     }
-  }, [canonicalUrl, description, favicon, image, robots, title, type]);
+  }, [canonicalUrl, description, favicon, image, imageAlt, robots, title, type]);
 
   useEffect(() => {
     if (!schema) return undefined;

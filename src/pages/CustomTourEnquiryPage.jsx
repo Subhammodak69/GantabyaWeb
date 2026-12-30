@@ -637,7 +637,7 @@ export default function CustomTourEnquiryPage() {
                                 >
                                   <div className="relative h-28 overflow-hidden bg-gradient-to-br from-navy to-primary">
                                     {image ? (
-                                      <img src={image} alt={item.title || "Tour package"} className="h-full w-full object-cover" />
+                                      <img src={image} alt={item.image_alt || item.title || "Tour package"} className="h-full w-full object-cover" />
                                     ) : (
                                       <div className="grid h-full place-items-center text-white/80"><MapPin size={22} /></div>
                                     )}

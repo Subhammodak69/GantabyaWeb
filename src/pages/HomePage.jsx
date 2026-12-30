@@ -149,6 +149,7 @@ export default function HomePage() {
         description={seo.description}
         path="/"
         image={seo.ogImage}
+        imageAlt={seo.ogImageAlt}
         favicon={theme.favicon}
         robots={isPreview ? "noindex,nofollow" : "index,follow"}
       />

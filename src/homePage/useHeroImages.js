@@ -10,8 +10,15 @@ export default function useHeroImages() {
       configuredImages[key] || fallback,
     ]),
   );
+  const heroImageAlts = Object.fromEntries(
+    Object.keys(seedConfig.heroImages).map((key) => [
+      key,
+      configuredImages[`${key}Alt`] || "",
+    ]),
+  );
   return {
     heroImages,
+    heroImageAlts,
     loading,
   };
 }

@@ -62,7 +62,7 @@ export default function DestinationDetailsPage() {
         path={`/destinations/${destination.slug || destination.id}`}
       />
       <section className="relative flex min-h-[250px] items-end overflow-hidden bg-navy px-4 pb-8 pt-16 text-white sm:min-h-[250px] sm:px-6 sm:pb-12">
-        {destination.image_url && <img src={destination.image_url} alt={destination.name} className="absolute inset-0 h-full w-full object-cover" />}
+        {destination.image_url && <img src={destination.image_url} alt={destination.image_alt || destination.name || ""} className="absolute inset-0 h-full w-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-r from-navy/90 via-navy/60 to-navy/25" />
         <div className="relative z-10 mx-auto w-full max-w-7xl">
           <Link to="/destinations" className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-white/85 hover:text-white"><ArrowLeft size={16} /> All destinations</Link>

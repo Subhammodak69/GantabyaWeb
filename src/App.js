@@ -48,12 +48,12 @@ function RouteLoadingFallback() {
 
 function Layout({ children }) {
   const location = useLocation();
-  const { heroImages } = useHeroImages();
+  const { heroImages, heroImageAlts } = useHeroImages();
   const isAuthPage = location.pathname === "/login" || location.pathname === "/signup" || location.pathname === "/invite";
   const isFullScreenAuthPage = location.pathname === "/login" || location.pathname === "/signup";
   const hero = {
-    "/wishlist": { image: heroImages.wishlist, eyebrow: "Saved for later", title: "Journeys Worth", accent: "Keeping.", alt: "Scenic travel destination" },
-    "/referrals": { image: heroImages.referrals, eyebrow: "Bring someone along", title: "Travel is Better", accent: "Together.", alt: "Friends travelling together" },
+    "/wishlist": { image: heroImages.wishlist, eyebrow: "Saved for later", title: "Journeys Worth", accent: "Keeping.", alt: heroImageAlts.wishlist },
+    "/referrals": { image: heroImages.referrals, eyebrow: "Bring someone along", title: "Travel is Better", accent: "Together.", alt: heroImageAlts.referrals },
   }[location.pathname];
   return (
     <main className={`${isFullScreenAuthPage ? "auth-layout" : "min-h-screen"} flex flex-col bg-slate-50`}>

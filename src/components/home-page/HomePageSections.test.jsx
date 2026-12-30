@@ -20,6 +20,7 @@ describe("HeroSection", () => {
           highlight: "Next Destination",
           subtitle: "",
           image: "https://cdn.example.com/admin-hero.jpg",
+          imageAlt: "A traveler looking toward the mountains",
           imageOpacity: 68,
           overlayOpacity: 45,
           searchEnabled: false,
@@ -30,7 +31,7 @@ describe("HeroSection", () => {
       />,
     );
 
-    const image = screen.getByAltText("Himalayan mountain landscape");
+    const image = screen.getByAltText("A traveler looking toward the mountains");
     expect(image.getAttribute("src")).toBe("https://cdn.example.com/admin-hero.jpg");
     expect(image.style.opacity).toBe("0.68");
     expect(container.querySelector(".bg-gradient-to-r").style.opacity).toBe("0.45");
@@ -96,6 +97,7 @@ describe("ImageTextSection", () => {
           image: "https://cdn.example.com/fallback.jpg",
           imageAlt: "Travel fallback",
           video: "https://cdn.example.com/unsupported-source",
+          videoAlt: "A short travel video",
           imageLabel: "",
           badges: [],
           actions: [],
@@ -105,6 +107,7 @@ describe("ImageTextSection", () => {
 
     const video = container.querySelector("video");
     expect(video).toBeTruthy();
+    expect(video.getAttribute("aria-label")).toBe("A short travel video");
     fireEvent.error(video);
     await waitFor(() => expect(container.querySelector("video")).toBeNull());
     expect(screen.getByAltText("Travel fallback").getAttribute("src"))

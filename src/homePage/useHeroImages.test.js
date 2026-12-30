@@ -10,8 +10,8 @@ jest.mock("./useHomePageConfig", () => ({
 import useHomePageConfig from "./useHomePageConfig";
 
 function HeroImagesProbe() {
-  const { heroImages } = useHeroImages();
-  return <output>{heroImages.contact}</output>;
+  const { heroImages, heroImageAlts } = useHeroImages();
+  return <output>{heroImages.contact}|{heroImageAlts.contact}</output>;
 }
 
 describe("useHeroImages", () => {
@@ -20,6 +20,7 @@ describe("useHeroImages", () => {
       config: {
         heroImages: {
           contact: "",
+          contactAlt: "Reception at the mountain lodge",
         },
       },
       loading: false,
@@ -27,6 +28,6 @@ describe("useHeroImages", () => {
 
     render(<HeroImagesProbe />);
 
-    expect(screen.getByText(seedConfig.heroImages.contact)).toBeTruthy();
+    expect(screen.getByText(`${seedConfig.heroImages.contact}|Reception at the mountain lodge`)).toBeTruthy();
   });
 });

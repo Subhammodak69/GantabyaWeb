@@ -21,7 +21,7 @@ function WishlistCard({ item, onRemove }) {
         <img 
           className="h-full w-full object-cover transition duration-700 hover:scale-105" 
           src={item.banner?.image || item.image || "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=900&q=85"} 
-          alt={item.title || item.destination || "Saved journey"} 
+          alt={item.image_alt || item.title || item.destination || "Saved journey"}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-dark/70 via-transparent to-transparent" />
         <span className="absolute bottom-2.5 left-3 rounded-md bg-white/90 backdrop-blur px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-navy">

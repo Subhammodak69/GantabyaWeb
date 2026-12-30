@@ -46,7 +46,7 @@ const FAQS = [
 ];
 
 export default function ContactUsPage() {
-  const { heroImages } = useHeroImages();
+  const { heroImages, heroImageAlts } = useHeroImages();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -106,8 +106,7 @@ export default function ContactUsPage() {
         {heroImages.contact && (
           <img
             src={heroImages.contact}
-            alt=""
-            aria-hidden="true"
+            alt={heroImageAlts.contact}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         )}

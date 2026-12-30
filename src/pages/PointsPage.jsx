@@ -23,7 +23,7 @@ function CustomerRow({ customer }) {
   return (
     <div className="flex items-center gap-3 border-b border-slate-100 py-3 last:border-0">
       {customer.customer_profile_picture
-        ? <img src={customer.customer_profile_picture} alt="" className="h-10 w-10 rounded-full object-cover" />
+        ? <img src={customer.customer_profile_picture} alt={customer.customer_name || ""} className="h-10 w-10 rounded-full object-cover" />
         : <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-50 text-sm font-black text-primary">{customer.customer_name?.charAt(0)?.toUpperCase() || "?"}</div>}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold text-navy">{customer.customer_name || "Traveler"}</p>
