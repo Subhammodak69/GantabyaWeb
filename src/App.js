@@ -9,6 +9,7 @@ import { captureReferralFromUrl } from "./api";
 import useVisitorTracking from "./hooks/useVisitorTracking";
 import { useTravel } from "./contexts/TravelContext";
 import useHeroImages from "./homePage/useHeroImages";
+import RouteErrorBoundary from "./components/RouteErrorBoundary";
 
 const PackageDetailsPage = lazy(() => import("./pages/PackageDetailsPage"));
 const FixedTourEnquiryPage = lazy(() => import("./pages/FixedTourEnquiryPage"));
@@ -174,8 +175,9 @@ function AppRoutes() {
       <ScrollToTop />
       <VisitorTracking />
       <ReferralCapture />
-      <Suspense fallback={<RouteLoadingFallback />}>
-        <Routes>
+      <RouteErrorBoundary>
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <Routes>
         <Route path="/" element={<Layout><HomePage /></Layout>} />
         <Route path="/tours" element={<Layout><ToursExplorePage /></Layout>} />
         <Route path="/destinations" element={<Layout><DestinationsPage /></Layout>} />
@@ -243,8 +245,9 @@ function AppRoutes() {
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+          </Routes>
+        </Suspense>
+      </RouteErrorBoundary>
     </>
   );
 }

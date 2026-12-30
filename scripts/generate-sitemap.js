@@ -1,9 +1,9 @@
 const fs = require("fs");
 const path = require("path");
 const { fetchPublishedDestinations } = require("../api/destination-seo");
+const { fetchPublishedPackages } = require("../api/package-seo");
 
 const SITE_URL = "https://gantabyaa.com";
-const API_URL = "https://api.gantabyaa.in";
 const PUBLIC_ROUTES = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/tours", changefreq: "daily", priority: "0.9" },
@@ -54,33 +54,7 @@ function normaliseDestination(item) {
 }
 
 async function fetchPackages() {
-  const packages = [];
-  let page = 1;
-  const pageSize = 100;
-
-  while (true) {
-    const response = await fetch(
-      `${API_URL}/api/v1/tour-packages?page=${page}&page_size=${pageSize}&sort_by=created_at&sort_order=desc`,
-      { headers: { Accept: "application/json" } }
-    );
-    if (!response.ok) throw new Error(`Tour API returned ${response.status}`);
-
-    const body = await response.json();
-    const raw = body?.data;
-    const items = Array.isArray(raw) ? raw : raw?.items || raw?.results || raw?.packages || [];
-    packages.push(...items);
-
-    const pagination = body?.pagination || raw?.pagination || {};
-    const totalPages = Number(pagination.total_pages || Math.ceil(Number(pagination.total_items || items.length) / pageSize));
-    if (!items.length) break;
-    if (pagination.has_next === true) {
-      page += 1;
-      continue;
-    }
-    if (pagination.has_next === false || page >= totalPages) break;
-    page += 1;
-  }
-
+  const packages = await fetchPublishedPackages();
   return packages.map(normalisePackage).filter(Boolean);
 }
 

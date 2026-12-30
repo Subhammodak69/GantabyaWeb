@@ -26,10 +26,6 @@
 
   <link rel="preconnect" href="https://api.gantabyaa.in" />
   <link rel="preconnect" href="https://images.unsplash.com" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" />
   <link rel="preload" as="image" fetchpriority="high"
     href="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&amp;fit=crop&amp;w=1600&amp;q=75"
     imagesrcset="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&amp;fit=crop&amp;w=480&amp;q=75 480w, https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&amp;fit=crop&amp;w=640&amp;q=75 640w, https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&amp;fit=crop&amp;w=768&amp;q=75 768w, https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&amp;fit=crop&amp;w=1024&amp;q=75 1024w, https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&amp;fit=crop&amp;w=1280&amp;q=75 1280w, https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&amp;fit=crop&amp;w=1600&amp;q=75 1600w"
@@ -62,13 +58,18 @@
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "Organization",
+          "@type": ["Organization", "TravelAgency"],
           "@id": "https://gantabyaa.com/#organization",
           "name": "Gantabyaa",
           "url": "https://gantabyaa.com/",
           "description": "Gantabyaa plans customized India and international holiday tours, getaway packages, and guided travel experiences.",
-          "email": "info@coochbehartravel.com",
+          "email": "info@gantabyaa.com",
           "telephone": "+91 99322 04885",
+          "areaServed": [
+            { "@type": "AdministrativeArea", "name": "Cooch Behar" },
+            { "@type": "AdministrativeArea", "name": "West Bengal" },
+            { "@type": "Country", "name": "India" }
+          ],
           "address": {
             "@type": "PostalAddress",
             "addressLocality": "Cooch Behar",
@@ -103,6 +104,36 @@
             "target": "https://gantabyaa.com/tours?search={search_term_string}",
             "query-input": "required name=search_term_string"
           }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://gantabyaa.com/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What tours does Gantabyaa offer?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Gantabyaa offers curated domestic and international tour packages, fixed departures, and customised holiday itineraries."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can Gantabyaa create a customised tour?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Travellers can submit destination, budget, dates, group size and travel preferences through the Gantabyaa custom tour enquiry page."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How can travellers contact Gantabyaa?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Travellers can contact Gantabyaa by email at info@gantabyaa.com or by phone and WhatsApp at +91 9932204885."
+              }
+            }
+          ]
         }
       ]
     }
