@@ -39,6 +39,19 @@ function normalisePackage(item) {
   };
 }
 
+function normaliseDestination(item) {
+  const slug = item?.slug || item?.id;
+  if (!slug) return null;
+
+  const updatedAt = item.updated_at || item.modified_at || item.updatedAt;
+  return {
+    path: `/destinations/${encodeURIComponent(String(slug))}`,
+    changefreq: "monthly",
+    priority: "0.7",
+    ...(updatedAt ? { lastmod: new Date(updatedAt).toISOString().slice(0, 10) } : {}),
+  };
+}
+
 async function fetchPackages() {
   const packages = [];
   let page = 1;
@@ -70,6 +83,33 @@ async function fetchPackages() {
   return packages.map(normalisePackage).filter(Boolean);
 }
 
+async function fetchDestinations() {
+  const destinations = [];
+  let page = 1;
+  const pageSize = 100;
+
+  while (true) {
+    const response = await fetch(
+      `${API_URL}/api/v1/destinations?page=${page}&page_size=${pageSize}`,
+      { headers: { Accept: "application/json" } }
+    );
+    if (!response.ok) throw new Error(`Destination API returned ${response.status}`);
+
+    const body = await response.json();
+    const items = body?.data;
+    if (!Array.isArray(items)) throw new Error("Destination API returned an invalid response.");
+    destinations.push(...items);
+
+    const pagination = body?.pagination || {};
+    const totalPages = Number(pagination.total_pages || 0);
+    if (!items.length || pagination.has_next === false || (totalPages && page >= totalPages)) break;
+    if (pagination.has_next !== true && items.length < pageSize) break;
+    page += 1;
+  }
+
+  return destinations.map(normaliseDestination).filter(Boolean);
+}
+
 function renderSitemap(routes) {
   const entries = routes.map((route) => {
     const lastmod = route.lastmod ? `\n    <lastmod>${escapeXml(route.lastmod)}</lastmod>` : "";
@@ -88,7 +128,15 @@ async function main() {
     console.log(`Sitemap: added ${packageRoutes.length} published tour page(s).`);
   } catch (error) {
     // A temporary API outage must not prevent the frontend from building.
-    console.warn(`Sitemap: could not load tour pages (${error.message}). Using public routes only.`);
+    console.warn(`Sitemap: could not load tour pages (${error.message}).`);
+  }
+
+  try {
+    const destinationRoutes = await fetchDestinations();
+    routes = routes.concat(destinationRoutes);
+    console.log(`Sitemap: added ${destinationRoutes.length} destination page(s).`);
+  } catch (error) {
+    console.warn(`Sitemap: could not load destination pages (${error.message}).`);
   }
 
   const uniqueRoutes = [...new Map(routes.map((route) => [route.path, route])).values()];
@@ -97,7 +145,11 @@ async function main() {
   console.log(`Sitemap: wrote ${uniqueRoutes.length} URL(s) to public/sitemap.xml.`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { fetchDestinations, normaliseDestination, renderSitemap };

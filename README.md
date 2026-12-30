@@ -95,6 +95,10 @@ and validates each generated page's JSON-LD before deployment. The current VPS
 deployment serves these static files; its web root must point to `build` and
 serve directory index files.
 
+The build also includes published destinations in `public/sitemap.xml`.
+Destination detail pages publish `TouristDestination` and breadcrumb structured
+data alongside their canonical metadata.
+
 The same renderer is exposed through `api/package-seo.js` for Vercel
 deployments. It also returns HTTP 301 redirects for historical slugs recorded
 by the backend. Set `API_BASE_URL` if the public API uses a different origin.

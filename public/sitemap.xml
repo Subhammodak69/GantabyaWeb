@@ -71,27 +71,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://gantabyaa.com/benaras-2n-ayodhya-1n-prayagraj-agra-3n-haridwar-3n-delhi-2n-pujo26</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gantabyaa.com/kochi-2n-munnar-2n-thekkady-1n-alleppey-1n-trivandrum-1n-kanyakumari-2n-pujo26</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://gantabyaa.com/beijing-3n-xian-2n-guilin-2n-shanghai-2n-pujo26</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gantabyaa.com/tezpur-1n-bhalukpong-bomdila-1n-tawang-3n-dirang-1n-kaziranga-1n-guwahati-1n-pujo26</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://gantabyaa.com/marawila-1n-sigiriya-1n-kandy-2n-nuwara-eliya-2n-bentota-1n-colombo-1n-pujo26</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -106,7 +86,22 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://gantabyaa.com/kashmir-tour-package</loc>
+    <loc>https://gantabyaa.com/kochi-2n-munnar-2n-thekkady-1n-alleppey-1n-trivandrum-1n-kanyakumari-2n-pujo26</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/bardibas-1n-kathmandu-3n-pokhara-2n-lumbini-1n-chitwan-1n-janakpur-1n-pujo26</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/benaras-2n-ayodhya-1n-prayagraj-agra-3n-haridwar-3n-delhi-2n-pujo26</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/jaipur-2n-pushkar-1n-chittorgarh-udaipur-2n-mt-abu-2n-jaisalmer-1n-sam-1n-jodhpur-1n-pujo26</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -121,12 +116,17 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://gantabyaa.com/jaipur-2n-pushkar-1n-chittorgarh-udaipur-2n-mt-abu-2n-jaisalmer-1n-sam-1n-jodhpur-1n-pujo26</loc>
+    <loc>https://gantabyaa.com/marawila-1n-sigiriya-1n-kandy-2n-nuwara-eliya-2n-bentota-1n-colombo-1n-pujo26</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://gantabyaa.com/bardibas-1n-kathmandu-3n-pokhara-2n-lumbini-1n-chitwan-1n-janakpur-1n-pujo26</loc>
+    <loc>https://gantabyaa.com/kashmir-tour-package</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/tezpur-1n-bhalukpong-bomdila-1n-tawang-3n-dirang-1n-kaziranga-1n-guwahati-1n-pujo26</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -134,5 +134,90 @@
     <loc>https://gantabyaa.com/cairo-aswan-nile-cruise-hurghada-8n</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/andaman</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/arunachal-pradesh</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/bali</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/china</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/egypt</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/gujarat</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/himachal-pradesh</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/kashmir</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/kerala</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/nepal</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/north-india</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/rajasthan</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/russia</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/singapore-malaysia</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/sri-lanka</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/thailand</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gantabyaa.com/destinations/vietnam</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>
