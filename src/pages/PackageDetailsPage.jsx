@@ -25,6 +25,21 @@ function formatPrice(value, currency = "INR") {
   }).format(amount);
 }
 
+function formatMixedPrice(row, field) {
+  const inrField = field;
+  const usdField = `${field}_usd`;
+  const inrLabel = formatPrice(row[inrField], "INR");
+  const usdLabel = formatPrice(row[usdField], "USD");
+  if (inrLabel && usdLabel) return `${inrLabel} + ${usdLabel}`;
+  return usdLabel || inrLabel;
+}
+
+function hasListPriceDiscount(row) {
+  const inrDiscount = Number(row.list_price) > Number(row.selling_price);
+  const usdDiscount = Number(row.list_price_usd) > Number(row.selling_price_usd);
+  return inrDiscount || usdDiscount;
+}
+
 function packageSeoTitle(pack) {
   const title = String(pack.seo_title || pack.title || "").trim();
   const withType = /\btour\s+packages?\b|\btours?\b/i.test(title) ? title : `${title} Tour Package`;
@@ -50,12 +65,17 @@ function normalizePersonPricing(value = []) {
     const persons = Number(row?.persons);
     const sellingPrice = Number(row?.selling_price);
     const listPrice = Number(row?.list_price);
+    const sellingPriceUsd = Number(row?.selling_price_usd);
+    const listPriceUsd = Number(row?.list_price_usd);
     if (persons >= 1) {
-      unique.set(persons, {
+      const occupancyType = String(row?.occupancy_type || "Twin sharing").trim() || "Twin sharing";
+      unique.set(`${persons}-${occupancyType}`, {
         persons,
-        occupancy_type: String(row?.occupancy_type || "Twin sharing").trim() || "Twin sharing",
+        occupancy_type: occupancyType,
         selling_price: Number.isFinite(sellingPrice) ? sellingPrice : 0,
         list_price: Number.isFinite(listPrice) ? listPrice : 0,
+        selling_price_usd: Number.isFinite(sellingPriceUsd) ? sellingPriceUsd : 0,
+        list_price_usd: Number.isFinite(listPriceUsd) ? listPriceUsd : 0,
       });
     }
   });
@@ -610,7 +630,6 @@ export default function PackageDetailsPage() {
     }
   };
 
-  const currency = active.currency || pack.currency;
   const visibleDepartures = showAllDates ? upcomingDepartures : upcomingDepartures.slice(0, DEPARTURES_PREVIEW_COUNT);
   const selectedDateText = selectedDepartureDate
     ? formatDepartureDate(selectedDepartureDate.departure_date || selectedDepartureDate.date || selectedDepartureDate)
@@ -866,9 +885,24 @@ export default function PackageDetailsPage() {
                 <h3 className="mb-3 text-sm font-bold text-navy">Tour Highlights</h3>
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {active.highlights.map((h, i) => (
-                    <li key={i} className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-sm leading-5 text-slate-700">
-                      <Check size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                      <span>{typeof h === "string" ? h : h.text || h.title}</span>
+                    <li key={h.id || i} className="overflow-hidden rounded-xl bg-slate-50 p-3 text-sm leading-5 text-slate-700">
+                      <div className="flex items-start gap-2.5">
+                        <Check size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+                        <span>{typeof h === "string" ? h : h.text || h.title}</span>
+                      </div>
+                      {typeof h !== "string" && h.photos?.length > 0 && (
+                        <div className="mt-3 grid grid-cols-3 gap-1.5">
+                          {h.photos.slice(0, 3).map((photo, photoIndex) => (
+                            <img
+                              key={photoIndex}
+                              src={typeof photo === "string" ? photo : photo.url || photo.src || photo.image || ""}
+                              alt={typeof h === "object" ? `${h.text || h.title || "Tour highlight"} ${photoIndex + 1}` : "Tour highlight"}
+                              className="h-20 w-full rounded-lg object-cover"
+                              loading="lazy"
+                            />
+                          ))}
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -935,20 +969,20 @@ export default function PackageDetailsPage() {
                 <div className={upcomingDepartures.length > 0 ? "border-t border-slate-100 pt-5 lg:border-t-0 lg:pt-0" : ""}>
                   <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-navy">
                     <Users size={16} className="text-primary" aria-hidden="true" />
-                    Price by number of people
+                    Occupancy pricing
                   </h3>
                   <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
                     {personPricing.map((row) => {
-                      const sellingLabel = formatPrice(row.selling_price, currency);
-                      const listLabel = formatPrice(row.list_price, currency);
+                      const sellingLabel = formatMixedPrice(row, "selling_price");
+                      const listLabel = formatMixedPrice(row, "list_price");
                       return (
-                        <li key={row.persons} className="flex items-center justify-between gap-3 px-4 py-3 odd:bg-slate-50/60">
+                        <li key={`${row.persons}-${row.occupancy_type}`} className="flex items-center justify-between gap-3 px-4 py-3 odd:bg-slate-50/60">
                           <div>
-                            <p className="text-sm font-bold text-navy">{row.persons} {row.persons === 1 ? "person" : "people"}</p>
-                            <p className="text-xs text-slate-500">{row.occupancy_type}</p>
+                            <p className="text-sm font-bold uppercase text-navy">{row.occupancy_type}</p>
+                            {row.persons > 1 && <p className="text-xs text-slate-500">{row.persons} people</p>}
                           </div>
                           <div className="flex flex-wrap items-baseline justify-end gap-x-2">
-                            {listLabel && Number(row.list_price) > Number(row.selling_price) && (
+                            {listLabel && hasListPriceDiscount(row) && (
                               <span className="text-xs text-slate-400 line-through">{listLabel}</span>
                             )}
                             <span className="text-base font-extrabold text-navy">{sellingLabel || "Price on request"}</span>
