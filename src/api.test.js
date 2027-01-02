@@ -1,6 +1,7 @@
 import {
   decodeReferralToken,
   encodeReferralCode,
+  fetchPackages,
   fetchRecommendedPackages,
   isValidUUID,
   refreshAccessToken,
@@ -16,6 +17,40 @@ describe('web API helpers', () => {
   test('round-trips referral codes through URL-safe encoding', () => {
     const code = 'GANTABYA-2026';
     expect(decodeReferralToken(encodeReferralCode(code))).toBe(code);
+  });
+
+  test('uses default variant sale and list prices when package prices are omitted', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: [{
+          id: 'discounted-trip',
+          slug: 'discounted-trip',
+          title: 'Discounted Trip',
+          tour_code: 'TP-2',
+          type: 'DOMESTIC',
+          default_variant: {
+            selling_price: 65000,
+            list_price: 100000,
+            currency: 'INR',
+          },
+        }],
+      }),
+    });
+
+    try {
+      const response = await fetchPackages();
+      expect(response.items[0]).toMatchObject({
+        starting_price: 65000,
+        selling_price: 65000,
+        list_price: 100000,
+        currency: 'INR',
+      });
+    } finally {
+      global.fetch = originalFetch;
+    }
   });
 
   test('fetches recommendations using the visitor and current package context', async () => {

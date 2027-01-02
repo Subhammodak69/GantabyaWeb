@@ -621,7 +621,13 @@ function variant(v, i = 0) {
 function summary(x) {
   const packageSlug = x.slug || x.tour_slug || x.package_slug || "";
   const defaultVariant = x.default_variant || {};
-  const sellingPrice = x.selling_price ?? x.starting_price ?? x.price;
+  const sellingPrice = x.selling_price
+    ?? x.starting_price
+    ?? x.price
+    ?? defaultVariant.selling_price
+    ?? defaultVariant.starting_price
+    ?? defaultVariant.price;
+  const listPrice = x.list_price ?? defaultVariant.list_price;
   const durationSource = x.duration || defaultVariant.duration;
   const packageRoute = listItems(x.route || defaultVariant.route);
   const packageItinerary = listItems(x.itinerary || defaultVariant.itinerary);
@@ -658,9 +664,9 @@ function summary(x) {
     starting_price: x.starting_price == null
       ? (sellingPrice == null ? null : Number(sellingPrice))
       : Number(x.starting_price),
-    selling_price: x.selling_price == null ? null : Number(x.selling_price),
-    list_price: x.list_price == null ? null : Number(x.list_price),
-    currency: x.currency || "INR",
+    selling_price: sellingPrice == null ? null : Number(sellingPrice),
+    list_price: listPrice == null ? null : Number(listPrice),
+    currency: x.currency || defaultVariant.currency || "INR",
     duration: displayText(durationSource) || `${resolvedDurationNights}N | ${resolvedDurationDays}D`,
     duration_days: resolvedDurationDays,
     duration_nights: resolvedDurationNights,

@@ -159,7 +159,10 @@ export default function PackageCard({ pack, index }) {
                   {priceLabel || "Price on request"}
                 </span>
                 {priceLabel && listPriceLabel && Number(pack.list_price) > Number(sellingPrice) && (
-                  <span className="text-xs font-medium text-slate-400 line-through">{listPriceLabel}</span>
+                  <>
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">List:</span>
+                    <span className="text-xs font-medium text-slate-400 line-through">{listPriceLabel}</span>
+                  </>
                 )}
               </div>
             </div>
