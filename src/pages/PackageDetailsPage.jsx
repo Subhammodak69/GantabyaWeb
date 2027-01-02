@@ -681,7 +681,6 @@ export default function PackageDetailsPage() {
 
   const sectionLinks = [
     { id: "overview", label: "Overview" },
-    (personPricing.length > 0 || upcomingDepartures.length > 0) && { id: "pricing", label: "Dates & Price" },
     itinerary.length > 0 && { id: "itinerary", label: "Itinerary" },
     { id: "inclusions", label: "Inclusions" },
     { id: "rules", label: "Rules" },
@@ -843,6 +842,104 @@ export default function PackageDetailsPage() {
         </div>
       </section>
 
+      {(personPricing.length > 0 || upcomingDepartures.length > 0) && (
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+          <section id="pricing" aria-labelledby="pricing-heading" className={SECTION_SCROLL_OFFSET}>
+            <div className="mb-5">
+              <p className="eyebrow">Plan Your Trip</p>
+              <h2 id="pricing-heading" className="section-title text-xl sm:text-2xl">Dates &amp; Price</h2>
+            </div>
+            <div className={upcomingDepartures.length > 0 && personPricing.length > 0 ? "grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]" : ""}>
+              {upcomingDepartures.length > 0 && (
+                <div>
+                  <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-navy">
+                    <CalendarDays size={16} className="text-primary" aria-hidden="true" />
+                    Upcoming Departures
+                  </h3>
+                  <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+                    {visibleDepartures.map((departure, index) => {
+                      const seats = departure.available_seats;
+                      const hasSeats = seats !== undefined && seats !== null;
+                      const isSoldOut = hasSeats && Number(seats) <= 0;
+                      const isFewSeats = hasSeats && Number(seats) > 0 && Number(seats) <= 5;
+                      const isSelected = selectedDepartureDate === departure;
+                      return (
+                        <button
+                          key={departure.id || index}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => {
+                            setSelectedDepartureDate(departure);
+                            setDateModalOpen(true);
+                          }}
+                          className={`rounded-xl border-2 p-3 text-left transition hover:border-primary ${
+                            isSelected ? "border-primary bg-primary-50/40" : "border-slate-200"
+                          }`}
+                        >
+                          <p className="text-sm font-bold text-navy">{formatDepartureDate(departure.departure_date || departure.date || departure)}</p>
+                          {departure.return_date && (
+                            <p className="text-[11px] text-slate-500">Return: {formatDepartureDate(departure.return_date)}</p>
+                          )}
+                          <p className={`mt-2 text-xs font-bold ${
+                            !hasSeats ? "text-primary" : isSoldOut ? "text-rose-600" : isFewSeats ? "text-amber-600" : "text-emerald-600"
+                          }`}>
+                            {!hasSeats
+                              ? "View seats →"
+                              : isSoldOut
+                                ? "Sold out"
+                                : `${seats}${departure.total_seats ? ` / ${departure.total_seats}` : ""} seats${isFewSeats ? " · filling fast" : " left"}`}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {upcomingDepartures.length > DEPARTURES_PREVIEW_COUNT && (
+                    <button type="button" onClick={() => setShowAllDates((v) => !v)} className="mt-3 text-sm font-bold text-primary hover:underline">
+                      {showAllDates ? "Show fewer dates" : `Show all ${upcomingDepartures.length} dates`}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {personPricing.length > 0 && (
+                <div className={upcomingDepartures.length > 0 ? "border-t border-slate-100 pt-5 lg:border-t-0 lg:pt-0" : ""}>
+                  <div className="mb-3">
+                    <h3 className="mt-2 text-sm font-extrabold uppercase text-navy">
+                      {costingPeriodLabel ? `Costing for ${costingPeriodLabel}` : "Costing"}
+                    </h3>
+                  </div>
+                  <dl
+                    className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-sm sm:grid-cols-2 xl:grid-cols-4"
+                    aria-label={`Package cost by occupancy category${costingPeriodLabel ? ` for ${costingPeriodLabel}` : ""}`}
+                  >
+                    {occupancyPricing.map(({ category, row }) => {
+                      const sellingLabel = row ? formatMixedPrice(row, "selling_price") : "";
+                      const listLabel = row ? formatMixedPrice(row, "list_price") : "";
+                      return (
+                        <div key={category} className="flex min-w-0 items-start gap-3 bg-white p-4">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                            <Tag size={18} aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{category}</dt>
+                            <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                              {listLabel && hasListPriceDiscount(row) && (
+                                <span className="text-xs font-medium text-slate-400 line-through">{listLabel}</span>
+                              )}
+                              <span className="text-sm font-semibold text-navy">{sellingLabel || "Price on request"}</span>
+                            </dd>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
+
       {/* Gallery Section */}
       <PackageGallery pack={{ ...pack, gallery: active.gallery || pack.gallery || [] }} />
 
@@ -962,98 +1059,6 @@ export default function PackageDetailsPage() {
             )}
             </div>
           </SectionCard>
-
-          {(personPricing.length > 0 || upcomingDepartures.length > 0) && (
-            <SectionCard id="pricing" eyebrow="Plan Your Trip" title="Dates & Price">
-              <div className={upcomingDepartures.length > 0 && personPricing.length > 0 ? "grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]" : ""}>
-              {upcomingDepartures.length > 0 && (
-                <div>
-                  <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-navy">
-                    <CalendarDays size={16} className="text-primary" aria-hidden="true" />
-                    Upcoming Departures
-                  </h3>
-                  <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
-                    {visibleDepartures.map((departure, index) => {
-                      const seats = departure.available_seats;
-                      const hasSeats = seats !== undefined && seats !== null;
-                      const isSoldOut = hasSeats && Number(seats) <= 0;
-                      const isFewSeats = hasSeats && Number(seats) > 0 && Number(seats) <= 5;
-                      const isSelected = selectedDepartureDate === departure;
-                      return (
-                        <button
-                          key={departure.id || index}
-                          type="button"
-                          aria-pressed={isSelected}
-                          onClick={() => {
-                            setSelectedDepartureDate(departure);
-                            setDateModalOpen(true);
-                          }}
-                          className={`rounded-xl border-2 p-3 text-left transition hover:border-primary ${
-                            isSelected ? "border-primary bg-primary-50/40" : "border-slate-200"
-                          }`}
-                        >
-                          <p className="text-sm font-bold text-navy">{formatDepartureDate(departure.departure_date || departure.date || departure)}</p>
-                          {departure.return_date && (
-                            <p className="text-[11px] text-slate-500">Return: {formatDepartureDate(departure.return_date)}</p>
-                          )}
-                          <p className={`mt-2 text-xs font-bold ${
-                            !hasSeats ? "text-primary" : isSoldOut ? "text-rose-600" : isFewSeats ? "text-amber-600" : "text-emerald-600"
-                          }`}>
-                            {!hasSeats
-                              ? "View seats →"
-                              : isSoldOut
-                                ? "Sold out"
-                                : `${seats}${departure.total_seats ? ` / ${departure.total_seats}` : ""} seats${isFewSeats ? " · filling fast" : " left"}`}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {upcomingDepartures.length > DEPARTURES_PREVIEW_COUNT && (
-                    <button type="button" onClick={() => setShowAllDates((v) => !v)} className="mt-3 text-sm font-bold text-primary hover:underline">
-                      {showAllDates ? "Show fewer dates" : `Show all ${upcomingDepartures.length} dates`}
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {personPricing.length > 0 && (
-                <div className={upcomingDepartures.length > 0 ? "border-t border-slate-100 pt-5 lg:border-t-0 lg:pt-0" : ""}>
-                  <div className="mb-3">
-                    <h3 className="mt-2 text-sm font-extrabold uppercase text-navy">
-                      {costingPeriodLabel ? `Costing for ${costingPeriodLabel}` : "Costing"}
-                    </h3>
-                  </div>
-                  <dl
-                    className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-sm sm:grid-cols-2 xl:grid-cols-4"
-                    aria-label={`Package cost by occupancy category${costingPeriodLabel ? ` for ${costingPeriodLabel}` : ""}`}
-                  >
-                    {occupancyPricing.map(({ category, row }) => {
-                      const sellingLabel = row ? formatMixedPrice(row, "selling_price") : "";
-                      const listLabel = row ? formatMixedPrice(row, "list_price") : "";
-                      return (
-                        <div key={category} className="flex min-w-0 items-start gap-3 bg-white p-4">
-                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                            <Tag size={18} aria-hidden="true" />
-                          </span>
-                          <div className="min-w-0">
-                            <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{category}</dt>
-                            <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-                              {listLabel && hasListPriceDiscount(row) && (
-                                <span className="text-xs font-medium text-slate-400 line-through">{listLabel}</span>
-                              )}
-                              <span className="text-sm font-semibold text-navy">{sellingLabel || "Price on request"}</span>
-                            </dd>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </dl>
-                </div>
-              )}
-              </div>
-            </SectionCard>
-          )}
 
           {itinerary.length > 0 && (
             <SectionCard
