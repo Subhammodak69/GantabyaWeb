@@ -245,6 +245,7 @@ export default function PackageDetailsPage() {
   const [selected, setSelected] = useState(0);
   const [variant, setVariant] = useState(null);
   const [showBannerVideo, setShowBannerVideo] = useState(false);
+  const [highlightPreview, setHighlightPreview] = useState(null);
   const [reviewForm, setReviewForm] = useState({ rating: 5, review: "" });
   const [editingReview, setEditingReview] = useState(false);
   const [reviewState, setReviewState] = useState({ loading: false, message: "", error: "" });
@@ -271,6 +272,22 @@ export default function PackageDetailsPage() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [id]);
+
+  useEffect(() => {
+    if (!highlightPreview) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setHighlightPreview(null);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [highlightPreview]);
 
   useEffect(() => {
     if (hasLoadedPackage) {
@@ -843,11 +860,10 @@ export default function PackageDetailsPage() {
       </section>
 
       {(personPricing.length > 0 || upcomingDepartures.length > 0) && (
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6">
           <section id="pricing" aria-labelledby="pricing-heading" className={SECTION_SCROLL_OFFSET}>
-            <div className="mb-5">
-              <p className="eyebrow">Plan Your Trip</p>
-              <h2 id="pricing-heading" className="section-title text-xl sm:text-2xl">Dates &amp; Price</h2>
+            <div className="mb-3">
+              <p id="pricing-heading" className="eyebrow">Plan Your Trip</p>
             </div>
             <div className={upcomingDepartures.length > 0 && personPricing.length > 0 ? "grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]" : ""}>
               {upcomingDepartures.length > 0 && (
@@ -903,8 +919,8 @@ export default function PackageDetailsPage() {
 
               {personPricing.length > 0 && (
                 <div className={upcomingDepartures.length > 0 ? "border-t border-slate-100 pt-5 lg:border-t-0 lg:pt-0" : ""}>
-                  <div className="mb-3">
-                    <h3 className="mt-2 text-sm font-extrabold uppercase text-navy">
+                  <div className="mb-2">
+                    <h3 className="text-sm font-extrabold uppercase text-navy">
                       {costingPeriodLabel ? `Costing for ${costingPeriodLabel}` : "Costing"}
                     </h3>
                   </div>
@@ -916,13 +932,13 @@ export default function PackageDetailsPage() {
                       const sellingLabel = row ? formatMixedPrice(row, "selling_price") : "";
                       const listLabel = row ? formatMixedPrice(row, "list_price") : "";
                       return (
-                        <div key={category} className="flex min-w-0 items-start gap-3 bg-white p-4">
-                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                            <Tag size={18} aria-hidden="true" />
+                        <div key={category} className="flex min-w-0 items-center gap-2 bg-white p-3">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                            <Tag size={20} aria-hidden="true" />
                           </span>
                           <div className="min-w-0">
                             <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{category}</dt>
-                            <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                            <dd className="mt-0.5 flex flex-col items-start">
                               {listLabel && hasListPriceDiscount(row) && (
                                 <span className="text-xs font-medium text-slate-400 line-through">{listLabel}</span>
                               )}
@@ -1017,12 +1033,12 @@ export default function PackageDetailsPage() {
           )}
 
           <SectionCard id="overview" eyebrow="Tour Overview" title="About This Holiday">
-            <div className={highlightRows.length > 0 ? "grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,.85fr)]" : ""}>
+            <div className={highlightRows.length > 0 ? "flex w-full flex-col gap-6" : "w-full"}>
             <p className="whitespace-pre-line text-sm leading-7 text-slate-600">
               {pack.description || "Experience an unforgettable journey with thoughtfully curated accommodations, verified stays, dedicated tour guidance, and seamless transport."}
             </p>
             {highlightRows.length > 0 && (
-              <div className="min-w-0 rounded-2xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-4 sm:p-5 lg:border-slate-100">
+              <div className="min-w-0">
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Experience</p>
@@ -1036,15 +1052,22 @@ export default function PackageDetailsPage() {
                   {highlightRows.map((highlight, index) => (
                     <li
                       key={`${highlight.title}-${index}`}
-                      className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-100 bg-white px-3.5 py-3 shadow-[0_4px_16px_rgba(15,23,42,.04)]"
+                      className="flex min-w-0 items-start gap-3"
                     >
                       {highlight.image && (
-                        <img
-                          src={highlight.image}
-                          alt=""
-                          className="h-12 w-14 shrink-0 rounded-lg object-cover"
-                          loading="lazy"
-                        />
+                        <button
+                          type="button"
+                          onClick={() => setHighlightPreview({ url: highlight.image, alt: highlight.title })}
+                          className="h-12 w-14 shrink-0 overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                          aria-label={`Preview image for ${highlight.title}`}
+                        >
+                          <img
+                            src={highlight.image}
+                            alt=""
+                            className="h-full w-full object-cover transition-transform duration-200 hover:scale-110"
+                            loading="lazy"
+                          />
+                        </button>
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold leading-5 text-navy">{highlight.title}</p>
@@ -1371,6 +1394,31 @@ export default function PackageDetailsPage() {
           </div>
         </div>
       </div>
+
+      {highlightPreview && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={highlightPreview.alt || "Tour highlight image"}
+          onClick={() => setHighlightPreview(null)}
+        >
+          <button
+            type="button"
+            className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white transition hover:bg-white/20"
+            onClick={() => setHighlightPreview(null)}
+            aria-label="Close image preview"
+          >
+            <CloseIcon size={22} aria-hidden="true" />
+          </button>
+          <img
+            src={highlightPreview.url}
+            alt={highlightPreview.alt || "Tour highlight"}
+            className="max-h-[85vh] max-w-[90vw] object-contain"
+            onClick={(event) => event.stopPropagation()}
+          />
+        </div>
+      )}
 
       {/* Departure Date Detail Modal */}
       <DepartureDateModal
