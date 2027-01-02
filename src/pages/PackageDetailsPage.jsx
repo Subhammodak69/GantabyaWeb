@@ -1020,43 +1020,35 @@ export default function PackageDetailsPage() {
               {personPricing.length > 0 && (
                 <div className={upcomingDepartures.length > 0 ? "border-t border-slate-100 pt-5 lg:border-t-0 lg:pt-0" : ""}>
                   <div className="mb-3">
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Package Cost</p>
                     <h3 className="mt-2 text-sm font-extrabold uppercase text-navy">
-                      {costingPeriodLabel ? `Costing for ${costingPeriodLabel}:` : "Costing"}
+                      {costingPeriodLabel ? `Costing for ${costingPeriodLabel}` : "Costing"}
                     </h3>
                   </div>
-                  <div className="overflow-x-auto rounded-xl border border-slate-300">
-                    <table className="w-full min-w-[640px] table-fixed border-collapse text-center">
-                      <caption className="sr-only">
-                        Package cost by occupancy category{costingPeriodLabel ? ` for ${costingPeriodLabel}` : ""}
-                      </caption>
-                      <thead>
-                        <tr>
-                          {occupancyPricing.map(({ category }) => (
-                            <th key={category} scope="col" className="border border-slate-300 px-3 py-3 text-xs font-extrabold uppercase leading-5 text-slate-800">
-                              {category}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          {occupancyPricing.map(({ category, row }) => {
-                            const sellingLabel = row ? formatMixedPrice(row, "selling_price") : "";
-                            const listLabel = row ? formatMixedPrice(row, "list_price") : "";
-                            return (
-                              <td key={category} className="border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900">
-                                {listLabel && hasListPriceDiscount(row) && (
-                                  <span className="mb-1 block text-[11px] font-medium text-slate-400 line-through">{listLabel}</span>
-                                )}
-                                {sellingLabel || "Price on request"}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
+                  <dl
+                    className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 shadow-sm sm:grid-cols-2 xl:grid-cols-4"
+                    aria-label={`Package cost by occupancy category${costingPeriodLabel ? ` for ${costingPeriodLabel}` : ""}`}
+                  >
+                    {occupancyPricing.map(({ category, row }) => {
+                      const sellingLabel = row ? formatMixedPrice(row, "selling_price") : "";
+                      const listLabel = row ? formatMixedPrice(row, "list_price") : "";
+                      return (
+                        <div key={category} className="flex min-w-0 items-start gap-3 bg-white p-4">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                            <Tag size={18} aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{category}</dt>
+                            <dd className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                              {listLabel && hasListPriceDiscount(row) && (
+                                <span className="text-xs font-medium text-slate-400 line-through">{listLabel}</span>
+                              )}
+                              <span className="text-sm font-semibold text-navy">{sellingLabel || "Price on request"}</span>
+                            </dd>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </dl>
                 </div>
               )}
               </div>
