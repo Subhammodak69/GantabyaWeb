@@ -575,7 +575,25 @@ function variant(v, i = 0) {
     dates: listItems(v.departure_dates || v.dates).map((date) => ({ ...date, date: date.departure_date || date.date || "", departure_date: date.departure_date || date.date || "", return_date: date.return_date || "", total_seats: date.total_seats != null ? Number(date.total_seats) : undefined, available_seats: date.available_seats != null ? Number(date.available_seats) : undefined })),
     gallery: listItems(v.gallery).filter((x) => x?.url).map((x) => ({ ...x, url: x.url })),
     route: listItems(v.route).map((stop) => ({ ...stop, city: displayText(stop?.city), place: displayText(stop?.place) || displayText(stop?.city) })),
-    highlights: listItems(v.highlights).map((highlight) => typeof highlight === "string" ? highlight : { ...highlight, text: displayText(highlight?.text || highlight?.title || highlight) }),
+    highlights: listItems(v.highlights).map((highlight) => {
+      if (typeof highlight === "string") return highlight;
+      const rawPhotos = [
+        ...(Array.isArray(highlight?.photos) ? highlight.photos : []),
+        ...(Array.isArray(highlight?.images) ? highlight.images : []),
+        ...(Array.isArray(highlight?.pictures) ? highlight.pictures : []),
+      ];
+      const photos = rawPhotos
+        .map((photo) => typeof photo === "string"
+          ? photo.trim()
+          : String(photo?.url || photo?.src || photo?.image || photo?.image_url || photo?.imageUrl || "").trim())
+        .filter(Boolean)
+        .slice(0, 3);
+      return {
+        ...highlight,
+        text: displayText(highlight?.text || highlight?.title || highlight),
+        photos,
+      };
+    }),
     itinerary: listItems(v.itinerary).map((day) => ({ ...day, title: displayText(day?.title), description: displayText(day?.description) })),
     inclusions: listItems(v.inclusions).map(displayText).filter(Boolean),
     exclusions: listItems(v.exclusions).map(displayText).filter(Boolean),

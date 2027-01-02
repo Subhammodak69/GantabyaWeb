@@ -14,6 +14,7 @@ import PackageCard from "../components/PackageCard";
 import Reviews from "../components/Reviews";
 import CustomSelect from "../components/CustomSelect";
 import DepartureDateModal from "../components/DepartureDateModal";
+import { normalizeHighlightRows } from "../utils/tourHighlights";
 
 function formatPrice(value, currency = "INR") {
   const amount = Number(value);
@@ -410,6 +411,7 @@ export default function PackageDetailsPage() {
   }
 
   const active = variant || pack.seasons?.[selected] || {};
+  const highlightRows = normalizeHighlightRows(active);
   const normalizedPersonPricing = normalizePersonPricing(active.person_pricing);
   const personPricing = normalizedPersonPricing.some((row) => row.persons === 1)
     ? normalizedPersonPricing
@@ -876,33 +878,55 @@ export default function PackageDetailsPage() {
           )}
 
           <SectionCard id="overview" eyebrow="Tour Overview" title="About This Holiday">
-            <div className={active.highlights?.length > 0 ? "grid gap-6 lg:grid-cols-2" : ""}>
+            <div className={highlightRows.length > 0 ? "grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,.85fr)]" : ""}>
             <p className="whitespace-pre-line text-sm leading-7 text-slate-600">
               {pack.description || "Experience an unforgettable journey with thoughtfully curated accommodations, verified stays, dedicated tour guidance, and seamless transport."}
             </p>
-            {active.highlights?.length > 0 && (
-              <div className="border-t border-slate-100 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                <h3 className="mb-3 text-sm font-bold text-navy">Tour Highlights</h3>
-                <ul className="grid gap-2 sm:grid-cols-2">
-                  {active.highlights.map((h, i) => (
-                    <li key={h.id || i} className="overflow-hidden rounded-xl bg-slate-50 p-3 text-sm leading-5 text-slate-700">
-                      <div className="flex items-start gap-2.5">
-                        <Check size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                        <span>{typeof h === "string" ? h : h.text || h.title}</span>
+            {highlightRows.length > 0 && (
+              <div className="min-w-0 rounded-2xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-4 sm:p-5 lg:border-slate-100">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Experience</p>
+                    <h3 className="mt-1 text-lg font-bold text-navy">Tour Highlights</h3>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-500">
+                    {highlightRows.length} picks
+                  </span>
+                </div>
+                <ul className="grid gap-2.5">
+                  {highlightRows.map((highlight, index) => (
+                    <li key={`${highlight.title}-${index}`}>
+                      <button
+                      type="button"
+                      key={`${highlight.title}-${index}`}
+                      onClick={() => document.getElementById("itinerary")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                      className="group flex w-full min-w-0 items-start gap-3 rounded-xl border border-slate-100 bg-white px-3.5 py-3 text-left shadow-[0_4px_16px_rgba(15,23,42,.04)] transition duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-[0_10px_24px_rgba(15,23,42,.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                      >
+                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 transition group-hover:bg-primary group-hover:text-white">
+                        <MapPin size={16} className="text-primary transition group-hover:text-white" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold leading-5 text-navy">{highlight.title}</p>
+                        {highlight.subtitle && (
+                          <p className="mt-1 line-clamp-1 text-xs leading-4 text-slate-500">
+                            {highlight.subtitle}
+                          </p>
+                        )}
                       </div>
-                      {typeof h !== "string" && h.photos?.length > 0 && (
-                        <div className="mt-3 grid grid-cols-3 gap-1.5">
-                          {h.photos.slice(0, 3).map((photo, photoIndex) => (
+                      {highlight.photos.length > 0 && (
+                        <div className="flex shrink-0 gap-1.5" aria-label={`${highlight.title} photos`}>
+                          {highlight.photos.slice(0, 3).map((photo, photoIndex) => (
                             <img
                               key={photoIndex}
-                              src={typeof photo === "string" ? photo : photo.url || photo.src || photo.image || ""}
-                              alt={typeof h === "object" ? `${h.text || h.title || "Tour highlight"} ${photoIndex + 1}` : "Tour highlight"}
-                              className="h-20 w-full rounded-lg object-cover"
+                              src={photo}
+                              alt={`${highlight.title} highlight ${photoIndex + 1}`}
+                              className="h-12 w-12 rounded-lg object-cover"
                               loading="lazy"
                             />
                           ))}
                         </div>
                       )}
+                      </button>
                     </li>
                   ))}
                 </ul>
