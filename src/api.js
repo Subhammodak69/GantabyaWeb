@@ -621,13 +621,18 @@ function variant(v, i = 0) {
 function summary(x) {
   const packageSlug = x.slug || x.tour_slug || x.package_slug || "";
   const defaultVariant = x.default_variant || {};
+  const variantSellingPrice = defaultVariant.selling_price
+    ?? defaultVariant.starting_price
+    ?? defaultVariant.price;
   const sellingPrice = x.selling_price
     ?? x.starting_price
     ?? x.price
-    ?? defaultVariant.selling_price
-    ?? defaultVariant.starting_price
-    ?? defaultVariant.price;
-  const listPrice = x.list_price ?? defaultVariant.list_price;
+    ?? variantSellingPrice;
+  const listPrice = x.list_price ?? (
+    Number(variantSellingPrice) === Number(sellingPrice)
+      ? defaultVariant.list_price
+      : undefined
+  );
   const durationSource = x.duration || defaultVariant.duration;
   const packageRoute = listItems(x.route || defaultVariant.route);
   const packageItinerary = listItems(x.itinerary || defaultVariant.itinerary);
