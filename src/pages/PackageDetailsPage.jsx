@@ -895,38 +895,24 @@ export default function PackageDetailsPage() {
                 </div>
                 <ul className="grid gap-2.5">
                   {highlightRows.map((highlight, index) => (
-                    <li key={`${highlight.title}-${index}`}>
-                      <button
-                      type="button"
+                    <li
                       key={`${highlight.title}-${index}`}
-                      onClick={() => document.getElementById("itinerary")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                      className="group flex w-full min-w-0 items-start gap-3 rounded-xl border border-slate-100 bg-white px-3.5 py-3 text-left shadow-[0_4px_16px_rgba(15,23,42,.04)] transition duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-[0_10px_24px_rgba(15,23,42,.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                      >
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 transition group-hover:bg-primary group-hover:text-white">
-                        <MapPin size={16} className="text-primary transition group-hover:text-white" aria-hidden="true" />
-                      </span>
+                      className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-100 bg-white px-3.5 py-3 shadow-[0_4px_16px_rgba(15,23,42,.04)]"
+                    >
+                      {highlight.image && (
+                        <img
+                          src={highlight.image}
+                          alt=""
+                          className="h-12 w-14 shrink-0 rounded-lg object-cover"
+                          loading="lazy"
+                        />
+                      )}
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold leading-5 text-navy">{highlight.title}</p>
-                        {highlight.subtitle && (
-                          <p className="mt-1 line-clamp-1 text-xs leading-4 text-slate-500">
-                            {highlight.subtitle}
-                          </p>
+                        {highlight.description && (
+                          <p className="mt-1 text-xs leading-4 text-slate-500">{highlight.description}</p>
                         )}
                       </div>
-                      {highlight.photos.length > 0 && (
-                        <div className="flex shrink-0 gap-1.5" aria-label={`${highlight.title} photos`}>
-                          {highlight.photos.slice(0, 3).map((photo, photoIndex) => (
-                            <img
-                              key={photoIndex}
-                              src={photo}
-                              alt={`${highlight.title} highlight ${photoIndex + 1}`}
-                              className="h-12 w-12 rounded-lg object-cover"
-                              loading="lazy"
-                            />
-                          ))}
-                        </div>
-                      )}
-                      </button>
                     </li>
                   ))}
                 </ul>

@@ -1,28 +1,37 @@
 import { normalizeHighlightRows } from "./tourHighlights";
 
 describe("normalizeHighlightRows", () => {
-  it("filters placeholder rows and derives highlights from real itinerary data", () => {
+  it("uses backend highlight title, description, and image without deriving rows from the itinerary", () => {
     const rows = normalizeHighlightRows({
-      highlights: [{ text: "Good", photos: [] }],
-      itinerary: [
-        { title: "KOLKATA TO PHUKET", description: "Fly to Phuket and check in." },
-        { title: "PHI PHI ISLANDS", description: "Take a full-day island cruise." },
-        { title: "JAMES BOND ISLAND", description: "Explore Phang Nga Bay by boat." },
-        { title: "FOUR ISLANDS TO BANGKOK", description: "Visit four islands, then fly to Bangkok." },
-        { title: "CORAL ISLAND AND ALCAZAR SHOW", description: "Enjoy a coral island tour and evening show." },
+      highlights: [
+        {
+          title: "Visit the ancient temples",
+          description: "Explore historic temple architecture.",
+          image: "https://example.com/temple.jpg",
+        },
+        { text: "Good", photos: [] },
       ],
+      itinerary: [{ title: "PHI PHI ISLANDS", description: "Take a full-day island cruise." }],
     });
 
-    expect(rows).toHaveLength(4);
-    expect(rows.map((row) => row.title)).not.toContain("Good");
-    expect(rows.map((row) => row.title)).toContain("PHI PHI ISLANDS");
+    expect(rows).toEqual([{
+      title: "Visit the ancient temples",
+      description: "Explore historic temple architecture.",
+      image: "https://example.com/temple.jpg",
+    }]);
   });
 
-  it("keeps real highlight text and only explicit highlight photos", () => {
+  it("returns no highlights when the backend has none, even if itinerary data exists", () => {
+    expect(normalizeHighlightRows({
+      highlights: [],
+      itinerary: [{ title: "A tour day", description: "A day description." }],
+    })).toEqual([]);
+  });
+
+  it("normalizes legacy text and photos into the new highlight fields", () => {
     const rows = normalizeHighlightRows({
       highlights: [{
         text: "Safari World & Marine Park",
-        subtitle: "Wildlife and marine attractions",
         photos: ["https://example.com/safari.jpg"],
       }],
       itinerary: [],
@@ -30,8 +39,8 @@ describe("normalizeHighlightRows", () => {
 
     expect(rows).toEqual([{
       title: "Safari World & Marine Park",
-      subtitle: "Wildlife and marine attractions",
-      photos: ["https://example.com/safari.jpg"],
+      description: "",
+      image: "https://example.com/safari.jpg",
     }]);
   });
 });

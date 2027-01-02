@@ -576,22 +576,22 @@ function variant(v, i = 0) {
     gallery: listItems(v.gallery).filter((x) => x?.url).map((x) => ({ ...x, url: x.url })),
     route: listItems(v.route).map((stop) => ({ ...stop, city: displayText(stop?.city), place: displayText(stop?.place) || displayText(stop?.city) })),
     highlights: listItems(v.highlights).map((highlight) => {
-      if (typeof highlight === "string") return highlight;
-      const rawPhotos = [
+      if (typeof highlight === "string") {
+        return { title: displayText(highlight), description: "", image: "" };
+      }
+      const legacyImages = [
         ...(Array.isArray(highlight?.photos) ? highlight.photos : []),
         ...(Array.isArray(highlight?.images) ? highlight.images : []),
         ...(Array.isArray(highlight?.pictures) ? highlight.pictures : []),
       ];
-      const photos = rawPhotos
-        .map((photo) => typeof photo === "string"
-          ? photo.trim()
-          : String(photo?.url || photo?.src || photo?.image || photo?.image_url || photo?.imageUrl || "").trim())
-        .filter(Boolean)
-        .slice(0, 3);
+      const image = highlight?.image || legacyImages[0];
       return {
-        ...highlight,
-        text: displayText(highlight?.text || highlight?.title || highlight),
-        photos,
+        id: highlight?.id,
+        title: displayText(highlight?.title || highlight?.text || highlight),
+        description: displayText(highlight?.description || highlight?.subtitle),
+        image: typeof image === "string"
+          ? image.trim()
+          : String(image?.url || image?.src || image?.image || image?.image_url || image?.imageUrl || "").trim(),
       };
     }),
     itinerary: listItems(v.itinerary).map((day) => ({ ...day, title: displayText(day?.title), description: displayText(day?.description) })),
