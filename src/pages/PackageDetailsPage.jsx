@@ -7,7 +7,7 @@ import { addToWishlist, checkReviewEligibility, fetchRecommendedPackages, fetchR
 import {
   Heart, LoaderCircle, MapPin, Clock, Check, X as CloseIcon,
   Video, Image as ImageIcon, MessageCircle, Share2, CalendarDays, ChevronDown,
-  Route, Tag, CircleCheck, Users, Star
+  Route, Tag, CircleCheck, Star
 } from "lucide-react";
 import PackageGallery from "../components/PackageGallery";
 import PackageCard from "../components/PackageCard";
@@ -15,6 +15,13 @@ import Reviews from "../components/Reviews";
 import CustomSelect from "../components/CustomSelect";
 import DepartureDateModal from "../components/DepartureDateModal";
 import { normalizeHighlightRows } from "../utils/tourHighlights";
+
+const OCCUPANCY_PRICE_COLUMNS = [
+  "Double/Twin/Triple sharing",
+  "Single supplement",
+  "Child with bed",
+  "Child without bed",
+];
 
 function formatPrice(value, currency = "INR") {
   const amount = Number(value);
@@ -26,13 +33,41 @@ function formatPrice(value, currency = "INR") {
   }).format(amount);
 }
 
+function formatTableAmount(value) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount <= 0) return "";
+  return amount.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 2 });
+}
+
 function formatMixedPrice(row, field) {
-  const inrField = field;
-  const usdField = `${field}_usd`;
-  const inrLabel = formatPrice(row[inrField], "INR");
-  const usdLabel = formatPrice(row[usdField], "USD");
-  if (inrLabel && usdLabel) return `${inrLabel} + ${usdLabel}`;
-  return usdLabel || inrLabel;
+  const inr = formatTableAmount(row?.[field]);
+  const usd = formatTableAmount(row?.[`${field}_usd`]);
+  return [
+    inr ? `INR ${inr}` : "",
+    usd ? `$${usd}` : "",
+  ].filter(Boolean).join(" + ");
+}
+
+function normalizeOccupancyType(value) {
+  const normalized = String(value || "").trim().toLowerCase();
+  if (["double/twin/triple sharing", "double sharing", "twin sharing", "triple sharing"].includes(normalized)) {
+    return OCCUPANCY_PRICE_COLUMNS[0];
+  }
+  return OCCUPANCY_PRICE_COLUMNS.find((category) => category.toLowerCase() === normalized) || "";
+}
+
+function costingPeriod(active = {}) {
+  const seasonName = String(active.season_name || "").trim();
+  if (seasonName) return seasonName;
+
+  const validFrom = String(active.valid_from || "").slice(0, 10);
+  if (validFrom) {
+    const date = new Date(`${validFrom}T00:00:00`);
+    if (Number.isFinite(date.getTime())) {
+      return new Intl.DateTimeFormat("en", { month: "long" }).format(date);
+    }
+  }
+  return String(active.name || "").trim();
 }
 
 function hasListPriceDiscount(row) {
@@ -80,7 +115,9 @@ function normalizePersonPricing(value = []) {
       });
     }
   });
-  return [...unique.values()].sort((left, right) => left.persons - right.persons);
+  return [...unique.values()]
+    .filter((row) => row.selling_price > 0 || row.list_price > 0 || row.selling_price_usd > 0 || row.list_price_usd > 0)
+    .sort((left, right) => left.persons - right.persons);
 }
 
 function concisePricingExclusions(exclusions = []) {
@@ -424,6 +461,11 @@ export default function PackageDetailsPage() {
       },
       ...normalizedPersonPricing,
     ].filter((row) => Number(row.selling_price) > 0 || Number(row.list_price) > 0);
+  const occupancyPricing = OCCUPANCY_PRICE_COLUMNS.map((category) => ({
+    category,
+    row: personPricing.find((item) => normalizeOccupancyType(item.occupancy_type) === category),
+  }));
+  const costingPeriodLabel = costingPeriod(active);
   const startingPersonPrice = personPricing.find((row) => Number(row.selling_price) > 0);
   const activeSellingPrice = startingPersonPrice?.selling_price
     ?? active.selling_price
@@ -977,30 +1019,44 @@ export default function PackageDetailsPage() {
 
               {personPricing.length > 0 && (
                 <div className={upcomingDepartures.length > 0 ? "border-t border-slate-100 pt-5 lg:border-t-0 lg:pt-0" : ""}>
-                  <h3 className="mb-3 flex items-center gap-2 text-sm font-bold text-navy">
-                    <Users size={16} className="text-primary" aria-hidden="true" />
-                    Occupancy pricing
-                  </h3>
-                  <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200">
-                    {personPricing.map((row) => {
-                      const sellingLabel = formatMixedPrice(row, "selling_price");
-                      const listLabel = formatMixedPrice(row, "list_price");
-                      return (
-                        <li key={`${row.persons}-${row.occupancy_type}`} className="flex items-center justify-between gap-3 px-4 py-3 odd:bg-slate-50/60">
-                          <div>
-                            <p className="text-sm font-bold uppercase text-navy">{row.occupancy_type}</p>
-                            {row.persons > 1 && <p className="text-xs text-slate-500">{row.persons} people</p>}
-                          </div>
-                          <div className="flex flex-wrap items-baseline justify-end gap-x-2">
-                            {listLabel && hasListPriceDiscount(row) && (
-                              <span className="text-xs text-slate-400 line-through">{listLabel}</span>
-                            )}
-                            <span className="text-base font-extrabold text-navy">{sellingLabel || "Price on request"}</span>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <div className="mb-3">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Package Cost</p>
+                    <h3 className="mt-2 text-sm font-extrabold uppercase text-navy">
+                      {costingPeriodLabel ? `Costing for ${costingPeriodLabel}:` : "Costing"}
+                    </h3>
+                  </div>
+                  <div className="overflow-x-auto rounded-xl border border-slate-300">
+                    <table className="w-full min-w-[640px] table-fixed border-collapse text-center">
+                      <caption className="sr-only">
+                        Package cost by occupancy category{costingPeriodLabel ? ` for ${costingPeriodLabel}` : ""}
+                      </caption>
+                      <thead>
+                        <tr>
+                          {occupancyPricing.map(({ category }) => (
+                            <th key={category} scope="col" className="border border-slate-300 px-3 py-3 text-xs font-extrabold uppercase leading-5 text-slate-800">
+                              {category}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          {occupancyPricing.map(({ category, row }) => {
+                            const sellingLabel = row ? formatMixedPrice(row, "selling_price") : "";
+                            const listLabel = row ? formatMixedPrice(row, "list_price") : "";
+                            return (
+                              <td key={category} className="border border-slate-300 px-3 py-2 text-xs font-bold text-slate-900">
+                                {listLabel && hasListPriceDiscount(row) && (
+                                  <span className="mb-1 block text-[11px] font-medium text-slate-400 line-through">{listLabel}</span>
+                                )}
+                                {sellingLabel || "Price on request"}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
               </div>
